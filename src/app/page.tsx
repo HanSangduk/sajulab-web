@@ -177,6 +177,30 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ───────── 연애 오행 테스트 (30초 무입력 미끼 → /ohang) ───────── */}
+      <section className="border-b border-[#A8A090]/15 bg-[#14110E]">
+        <div className="mx-auto flex max-w-5xl flex-col items-center gap-6 px-6 py-14 sm:flex-row sm:justify-between">
+          <div className="flex items-center gap-4">
+            <Stamp char="結" />
+            <div>
+              <h2 className="font-serif text-2xl sm:text-3xl">
+                카톡 답장으로 보는 내 연애 오행
+              </h2>
+              <p className="mt-1 text-sm text-[#B5AB97]">
+                답장 5개만 고르면 끝 — 불꽃 · 물결 · 새싹 · 서리 · 능선, 나는
+                어느 결일까
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/ohang"
+            className="w-full flex-none rounded-full border border-[#D9B36A]/60 px-8 py-4 text-center font-semibold text-[#D9B36A] transition-colors hover:bg-[#D9B36A] hover:text-[#161310] sm:w-auto"
+          >
+            30초 테스트 하기
+          </Link>
+        </div>
+      </section>
+
       {/* ───────── 내 사주 타입 미리보기 (웹에서 바로 체험) ───────── */}
       <section className="border-b border-[#A8A090]/15 bg-[#161310]">
         <div className="mx-auto max-w-5xl px-6 py-20">

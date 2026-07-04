@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>두근사주 릴스 · 오행 퀴즈 (호스팅판·실스샷) · 아웃트로 = 실제 앱 화면 + Android 사주랩 · iOS Decova</title>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+:root{--bg:#0a0812;--panel:#15101f;--panel2:#1b1428;--line:#2b2138;--ink:#f3eef6;--muted:#a99cb8;--muted2:#7d7090;
+--gold:#d9b36a;--gold2:#f0d49a;--rose:#d98a9e;--rose2:#f2c7d2}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Pretendard',-apple-system,'Apple SD Gothic Neo',sans-serif;background:radial-gradient(1100px 600px at 75% -8%,#2b1430 0%,var(--bg) 62%);color:var(--ink);line-height:1.6;padding-bottom:60px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1060px;margin:0 auto;padding:0 22px}
+.todo{margin-top:20px;background:linear-gradient(135deg,#2b1430,#15101f);border:1px solid #4a2c44;border-radius:14px;padding:14px 18px;font-size:14.5px;font-weight:800}
+.todo span{color:var(--gold2)}
+.todo small{display:block;color:var(--muted);font-weight:600;font-size:12.5px;margin-top:5px}
+.hero{padding:24px 0 8px}
+.eyebrow{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:3px;text-transform:uppercase}
+.hero h1{font-size:28px;font-weight:800;margin-top:12px;line-height:1.3}
+.hero h1 .hl{color:var(--rose)}
+.hero p{color:var(--muted);font-size:14.5px;margin-top:10px;max-width:840px}
+.hero p b{color:#fff}
+.stage{display:flex;gap:34px;align-items:flex-start;margin-top:26px;flex-wrap:wrap;justify-content:center}
+.phone{width:300px;flex:none}
+.screen{position:relative;width:300px;height:533px;border-radius:30px;overflow:hidden;
+background:linear-gradient(168deg,#2b1430 0%,#140b1c 55%,#0a0812 100%);
+box-shadow:0 22px 60px rgba(0,0,0,.55);border:6px solid #05040a}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:110px;height:20px;background:#05040a;border-radius:0 0 14px 14px;z-index:30}
+.prog{position:absolute;top:8px;left:14px;right:14px;height:3px;background:rgba(255,255,255,.14);border-radius:2px;z-index:25}
+.prog i{display:block;height:100%;width:0;background:var(--gold);border-radius:2px}
+.brand{position:absolute;bottom:9px;left:0;right:0;text-align:center;font-size:10.5px;font-weight:800;color:rgba(243,238,246,.78);z-index:24;letter-spacing:1px}
+.brand span{color:var(--gold2)}
+.scene{position:absolute;inset:0;opacity:0;transition:opacity .4s;display:flex;flex-direction:column;padding:32px 16px 28px;pointer-events:none}
+.scene.active{opacity:1}
+.slabel{text-align:center;font-size:11px;font-weight:700;color:var(--rose2);letter-spacing:1.5px}
+.bigq{margin-top:10px;text-align:center;font-size:21px;font-weight:800;line-height:1.4}
+.bigq .em{color:var(--gold2)}
+.kbub{margin:16px auto 0;width:fit-content;max-width:86%;background:#3a2f1b;border-radius:15px 15px 15px 4px;padding:11px 15px}
+.kbub small{display:block;font-size:9.5px;color:#c9b787;font-weight:700;letter-spacing:.5px}
+.kbub b{display:block;font-size:16px;color:#fff3d9;margin-top:2px;font-weight:700}
+.opts{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.opt{border:1.2px solid rgba(255,255,255,.14);background:#100c18;border-radius:11px;padding:9px 12px;font-size:12px;color:#e9e1f2;opacity:0;transform:translateY(8px);transition:all .4s}
+.opt.show{opacity:1;transform:none}
+.opt i{font-style:normal;font-weight:800;color:var(--gold2);margin-right:7px}
+.cnt{text-align:center;margin-top:12px;font-size:13.5px;font-weight:800;color:var(--gold2);opacity:0;transition:opacity .3s}
+.cnt.show{opacity:1}
+.tmap{margin:auto 0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tcell{border:1.2px solid rgba(255,255,255,.12);border-radius:13px;background:#100c18;padding:12px 10px;text-align:center;opacity:0;transform:scale(.92);transition:all .45s}
+.tcell.show{opacity:1;transform:none}
+.tcell .h{font-family:Georgia,serif;font-size:26px;font-weight:800;line-height:1}
+.tcell .n{font-size:12.5px;font-weight:800;margin-top:5px;color:#fff}
+.tcell .o{font-size:10px;color:var(--muted);margin-top:3px;line-height:1.45}
+.tcell .num{font-size:10px;color:var(--gold2);font-weight:800;letter-spacing:1px}
+.rcard{margin:auto auto;width:212px;border-radius:16px;border:1.4px solid rgba(217,179,106,.6);background:linear-gradient(165deg,#241428,#140b1c);padding:18px 16px;text-align:center}
+.rcard .h{font-family:Georgia,serif;font-size:44px;font-weight:800;color:#c9cdd6;line-height:1}
+.rcard .n{font-size:16px;font-weight:800;margin-top:8px}
+.rcard .d{font-size:10.5px;color:var(--rose2);margin-top:4px}
+.rcard .gl{display:flex;justify-content:space-between;font-size:9.5px;color:var(--muted);font-weight:700;margin-top:12px}
+.rcard .gl b{color:var(--gold2);font-size:12px}
+.rcard .gbar{height:7px;border-radius:4px;background:rgba(255,255,255,.12);margin-top:5px;overflow:hidden}
+.rcard .gbar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--gold),#c9cdd6);transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.rcard .hb{font-size:10px;color:#e9e1f2;margin-top:11px;line-height:1.5}
+.savehint{text-align:center;font-size:11.5px;color:var(--gold2);font-weight:800;margin-top:14px;opacity:0;transition:opacity .4s}
+.savehint.show{opacity:1}
+.cta-wrap{margin:auto 0;text-align:center}
+.cta-wrap .big{font-size:21px;font-weight:800;line-height:1.4}
+.cta-wrap .big .em{color:var(--gold2)}
+.cta-wrap .vote{margin-top:13px;font-size:13.5px;font-weight:800;color:var(--gold2);display:flex;align-items:center;justify-content:center;gap:6px}
+.cta-wrap .vote .mc{display:inline-flex;width:24px;height:34px;border:1.4px solid rgba(217,179,106,.65);border-radius:6px;align-items:center;justify-content:center;font-size:13.5px;color:var(--gold2);background:rgba(217,179,106,.08)}
+.cta-wrap .cross{margin-top:13px;font-size:11.5px;font-weight:700;color:var(--rose2);background:rgba(217,138,158,.1);border:1px dashed rgba(217,138,158,.42);border-radius:10px;padding:8px 10px;line-height:1.5}
+.cta-wrap .app{margin-top:13px;display:inline-block;background:var(--gold);color:#241603;font-weight:800;font-size:12.5px;padding:9px 15px;border-radius:999px}
+.appscene{margin:auto 0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px}
+.appscene .hd{font-size:25px;font-weight:800;color:var(--gold2);letter-spacing:.5px}
+.appscene .tg{font-size:11.5px;color:var(--rose2);font-weight:700}
+.appscene .phones{display:flex;gap:6px;align-items:flex-end;margin:8px 0 4px}
+.shot{object-fit:cover;object-position:top;border-radius:9px;border:1px solid rgba(217,179,106,.6);background:#0f0b18;display:block}
+.shot.small{width:60px;height:124px}
+.shot.big{width:76px;height:156px;border-width:1.5px}
+.appscene .stores{display:flex;gap:6px;margin-top:2px}
+.appscene .pill{border:1px solid rgba(217,179,106,.55);border-radius:999px;padding:4px 10px;font-size:9.5px;font-weight:800;color:var(--gold2);letter-spacing:.3px}
+.appscene .ft{font-size:11px;color:var(--gold2);font-weight:700;letter-spacing:.3px}
+.ctrl{margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.ctrl button{background:var(--panel);border:1px solid var(--line);color:var(--ink);font-family:inherit;font-weight:800;font-size:13.5px;padding:11px 16px;border-radius:999px;cursor:pointer}
+.ctrl button.pri{background:var(--gold);border-color:var(--gold);color:#241603}
+.ctrl button:disabled{opacity:.45;cursor:default}
+.vstatus{margin-top:9px;text-align:center;font-size:12.5px;font-weight:700;color:var(--muted);min-height:17px}
+.side{flex:1;min-width:320px}
+.side h2{font-size:20px;font-weight:800;margin-bottom:4px}
+.side .sub{color:var(--muted);font-size:13.5px;margin-bottom:14px}
+table.t{width:100%;border-collapse:collapse;background:var(--panel);border-radius:12px;overflow:hidden}
+table.t th{background:var(--panel2);text-align:left;padding:9px 11px;font-size:12px;color:var(--gold2)}
+table.t td{padding:9px 11px;border-top:1px solid var(--line);font-size:12.8px;color:#d9d0e2;vertical-align:top}
+table.t .tm{font-weight:800;color:var(--rose);white-space:nowrap}
+h3.blk{font-size:15px;font-weight:800;margin:20px 0 6px;color:var(--rose)}
+.note{background:var(--panel);border-left:3px solid var(--gold);border-radius:0 12px 12px 0;padding:13px 16px;margin-top:14px;font-size:13px;color:#e6deee}
+.note b{color:var(--gold2)}
+.cap{background:#0c0915;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;color:#e3dbec;margin-top:6px;white-space:pre-wrap;line-height:1.6}
+.tag{color:var(--rose)}
+.foot{color:var(--muted2);font-size:12px;margin-top:30px;border-top:1px solid var(--line);padding-top:14px;line-height:1.6}
+canvas#vcv{position:absolute;left:-99999px;top:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="todo">오늘 할 일: <span>/screenshots/home.jpg · gauge.jpg · reply.jpg</span> 3장 넣고 배포 → 이 페이지에서 <span>동영상 저장 (34초)</span> → 릴스·쇼츠·틱톡 업로드(밤 9~11시). 캡션·고정댓글에 테스트 링크(/ohang).
+  <small>스샷 소스: app_sensortower/screenshot/ 다크톤 — 153823(홈)→home.jpg · 154131(호감의 결)→gauge.jpg · 154152(신호답장)→reply.jpg 로 이름 바꿔 public/screenshots/에 복사. 없으면 아웃트로 폰이 빈 프레임으로 폴백(업로드는 스샷 넣고!).</small></div>
+
+  <div class="hero">
+    <div class="eyebrow">두근사주 릴스 · 오행 퀴즈 · 호스팅판(실제 앱 화면) · 약 34초</div>
+    <h1>"자니?"에 네 답장은? — <span class="hl">답장 고르기가 곧 콘텐츠</span> + 실스샷 아웃트로</h1>
+    <p>로컬판과 동일한 퀴즈 플로우에 <b>아웃트로만 실제 앱 화면 3컷</b>(홈·호감의 결·신호답장)으로 교체한 최종본. 같은 도메인(/screenshots/)에서 이미지를 불러오므로 <b>동영상 저장 버튼이 정상 작동</b>해요(로컬 file로 열면 보안 제한으로 실패 — 반드시 배포 주소에서). 스토어 표기는 <b>Android 사주랩 · iOS Decova</b> — 각 스토어에서 실제 검색되는 이름.</p>
+  </div>
+
+  <div class="stage">
+    <div class="phone">
+      <div class="screen" id="screen">
+        <div class="notch"></div>
+        <div class="prog"><i id="prog"></i></div>
+
+        <div class="scene" id="s-q">
+          <div class="slabel" id="q-label">밤 11:07 · 그 사람</div>
+          <div class="bigq">이 톡, 네 답장은?</div>
+          <div class="kbub"><small>썸 상대</small><b id="q-msg">자니?</b></div>
+          <div class="opts" id="q-opts"></div>
+          <div class="cnt" id="q-cnt">마음속으로 하나만 — 3 · 2 · 1</div>
+        </div>
+
+        <div class="scene" id="s-map">
+          <div class="slabel">네 답장이 곧 네 결</div>
+          <div class="bigq"><span class="em">번호별 판독</span></div>
+          <div class="tmap" id="map-grid"></div>
+          <div class="savehint" id="map-hint">캡처해두고 친구한테 물어봐</div>
+        </div>
+
+        <div class="scene" id="s-q2">
+          <div class="slabel">근데, 상황이 바뀌면 결도 달라져</div>
+          <div class="bigq">내 개그에 <span class="em">"ㅋ"</span> 하나 왔다.<br>너는?</div>
+          <div class="kbub"><small>썸 상대</small><b>ㅋ</b></div>
+          <div class="opts" id="q2-opts"></div>
+        </div>
+
+        <div class="scene" id="s-rc">
+          <div class="slabel">5개 다 고르면, 이런 카드가 나와</div>
+          <div class="rcard">
+            <div class="h">金</div>
+            <div class="n">늦게 녹는 서리</div>
+            <div class="d">겉은 시크, 녹으면 제일 순정</div>
+            <div class="gl"><span>설렘 발화점</span><b id="rc-gv">0%</b></div>
+            <div class="gbar"><i id="rc-gbar"></i></div>
+            <div class="hb">"좋아해" 대신 "너 그거 좋아하지 않았나"로 마음을 말함</div>
+          </div>
+          <div class="savehint show" style="margin-top:12px">저장해서 스토리에 올리는 카드</div>
+        </div>
+
+        <div class="scene" id="s-cta">
+          <div class="cta-wrap">
+            <div class="big">네 결은 뭐야?<br><span class="em">답장 5개</span>면 나와</div>
+            <div class="vote">아까 몇 번? <span class="mc">1</span><span class="mc">2</span><span class="mc">3</span><span class="mc">4</span></div>
+            <div class="cross">30초 테스트, 설치·로그인 없음<br>프로필 링크에서 바로</div>
+            <div class="app">연애 오행 테스트 = 두근사주</div>
+          </div>
+        </div>
+
+        <!-- 아웃트로: 실제 앱 화면 3컷 + 스토어별 실제 앱명 -->
+        <div class="scene" id="s-app">
+          <div class="appscene">
+            <div class="hd">두근사주</div>
+            <div class="tg">카톡 답장 하나로 보는 연애 오행</div>
+            <div class="phones">
+              <img class="shot small" id="app1" src="/screenshots/home.jpg" alt="" onerror="this.style.visibility='hidden'">
+              <img class="shot big" id="app2" src="/screenshots/gauge.jpg" alt="" onerror="this.style.visibility='hidden'">
+              <img class="shot small" id="app3" src="/screenshots/reply.jpg" alt="" onerror="this.style.visibility='hidden'">
+            </div>
+            <div class="ft">오행 테스트 · 호감의 결 · 답장 추천</div>
+            <div class="stores"><span class="pill">Android · 사주랩</span><span class="pill">iOS · Decova</span></div>
+          </div>
+        </div>
+
+        <div class="brand">두근<span>사주</span> · 카톡 답장 5개면 끝</div>
+      </div>
+
+      <div class="ctrl">
+        <button class="pri" onclick="saveVideo()" id="vbtn">동영상 저장 (34초)</button>
+        <button onclick="play()">다시 재생</button>
+        <button onclick="play(true)">빠르게</button>
+      </div>
+      <div class="vstatus" id="vstatus">동영상 저장: 34초 실시간 렌더 — 배포 주소에서 열어야 스샷 포함 저장돼요. (Chrome 권장)</div>
+    </div>
+
+    <div class="side">
+      <h2>제작 시트</h2>
+      <div class="sub">총 ~34초 · 9:16(1080×1920) · 무음 대비 큰 자막 · 끝→처음 루프 · 아웃트로만 실사(실제 앱 캡처) · 음원은 업로드 앱에서</div>
+      <table class="t">
+        <tr><th>타임</th><th>화면</th><th>자막 / 포인트</th></tr>
+        <tr><td class="tm">0–3s</td><td>카톡 말풍선 "자니?" 등장</td><td>"이 톡, 네 답장은?" — 상황 자체가 훅</td></tr>
+        <tr><td class="tm">3–9s</td><td>답장 선택지 4개 순차 + 카운트</td><td>시청자가 마음속으로 고르는 구간 (일시정지 유발)</td></tr>
+        <tr><td class="tm">9–16s</td><td>번호별 유형 공개 (2×2)</td><td>1=火 불꽃 · 2=金 서리 · 3=水 물결 · 4=土 능선 / "캡처해두고 친구한테"</td></tr>
+        <tr><td class="tm">16–21s</td><td>상황 2 티저: 개그에 "ㅋ" 하나</td><td>"상황이 바뀌면 결도 달라져" = 테스트 명분</td></tr>
+        <tr><td class="tm">21–27s</td><td>결과 카드 미리보기 (57% 게이지)</td><td>"5개 다 고르면 이런 카드" + "저장해서 스토리에"</td></tr>
+        <tr><td class="tm">27–30s</td><td>CTA</td><td>"네 결은 뭐야?" + "아까 몇 번? 1·2·3·4 댓글" + 링크</td></tr>
+        <tr><td class="tm">30–34s</td><td>앱 미리보기 — <b>실제 화면 3컷</b>(홈·호감의 결·신호답장)</td><td>"카톡 답장 하나로 보는 연애 오행" + <b>Android 사주랩 · iOS Decova</b></td></tr>
+        <tr><td class="tm">루프</td><td>끝→첫 훅 연결</td><td>자동 반복</td></tr>
+      </table>
+
+      <h3 class="blk">바로 쓰는 캡션 + 해시태그</h3>
+      <div class="cap">밤 11시에 "자니?" 오면 뭐라고 답해?
+1번 고르는 사람이랑 3번 고르는 사람은 진짜 다른 결이더라ㅋㅋ
+답장 5개 고르면 내 연애 오행 나오는 테스트 만들었어 (30초, 무설치)
+난 만들었는데도 서리 나옴… 겉은 시크 속은 온천이라는데 반박 불가
+아까 몇 번 골랐는지 댓글로! 테스트는 프로필 링크에
+
+(릴스 트렌딩에서 이번 주 상승 음원 확인)
+
+<span class="tag">#카톡답장 #연애오행 #심리테스트 #연애유형 #자니 #썸 #오행테스트 #연애 #직감테스트 #테스트추천 #두근사주 #밸런스게임</span></div>
+      <div class="note"><b>고정 댓글(첫 1시간 필수):</b> "테스트(무료·30초·무설치) → {테스트링크} · 1=불꽃(답장 3분 컷) / 2=서리(겉 시크 속 온천) / 3=물결(온도 재는 중) / 4=능선(일단 들어줌). 몇 번 골랐어? 번호 남기면 냥도사가 결 알려준다냥 · 앱은 Android '사주랩' / iOS 'Decova' 검색"</div>
+
+      <div class="note" style="border-left-color:var(--rose)"><b>안전·톤/표기</b> — 오행 유형·발화점은 재미·참고용. 대화는 가상 재구성. 그래픽 애니매틱·라인아트 = AI 라벨 비대상, 아웃트로 스샷 = 실제 앱 화면 캡처(합성 아님, 라벨 비대상). 스샷은 실명·개인정보 없는 컷만.</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    동영상 저장 = 1080×1920 캔버스 직접 렌더(소리 없음 — 음원은 업로드 앱에서). 반드시 배포 주소(https)에서 실행 — 로컬 file:// 은 스샷 보안 제한. · 두근사주 · 오행 퀴즈 릴스 호스팅판 · 스토어 표기: Android 사주랩 · iOS Decova (플레이 표시명 리네임 후엔 통일 표기로 교체).
+  </div>
+</div>
+
+<canvas id="vcv" width="1080" height="1920"></canvas>
+
+<script>
+/* ===== 공유 데이터 (DOM·캔버스 공용) ===== */
+var PAL={bg0:'#2b1430',bg1:'#140b1c',bg2:'#0a0812',gold:'#d9b36a',gold2:'#f0d49a',rose:'#d98a9e',rose2:'#f2c7d2',
+ink:'#f3eef6',muted:'#a99cb8',muted2:'#7d7090',track:'#2e2438',bub:'#3a2f1b',bubTxt:'#fff3d9',bubCap:'#c9b787',opt:'#100c18'};
+var TYPES={
+ fire:{h:'火',name:'직진 불꽃',one:'답장 3분 컷, 숨기질 못함',c:'#e8956d'},
+ metal:{h:'金',name:'늦게 녹는 서리',one:'겉은 시크, 밑은 온천',c:'#c9cdd6'},
+ water:{h:'水',name:'스며드는 물결',one:"'ㅋ 한 개' 온도까지 읽음",c:'#8fb8d9'},
+ earth:{h:'土',name:'끝까지 품는 능선',one:'리액션 담백, 다 말하게 됨',c:'#d9b36a'}};
+var Q1={label:'밤 11:07 · 그 사람',msg:'자니?',
+ opts:[{k:'fire',t:'ㄴㄴ 전화해'},{k:'metal',t:'아직. 왜, 무슨 일 있어?'},{k:'water',t:'안 자ㅎㅎ 넌 뭐 하다 내 생각 났대?'},{k:'earth',t:'응 아직! 오늘 무슨 일 있었어?'}]};
+var Q2opts=['야 ㅋ 한 개 뭔데, 웃겼으면 세 개는 써라','(쿨하게) 아 맞다 너 그 얘기 들었어?','(3분 고민) 온도 재고 화제 전환','노잼이었나, 다음 개그 준비함'];
+var RC={h:'金',name:'늦게 녹는 서리',d:'겉은 시크, 녹으면 제일 순정',g:57,hb:'"좋아해" 대신 "너 그거 좋아하지 않았나"로 마음을 말함',c:'#c9cdd6'};
+var CTA={big1:'네 결은 뭐야?',big2:'답장 5개면 나와',vote:'아까 몇 번?',cross1:'30초 테스트, 설치·로그인 없음',cross2:'프로필 링크에서 바로',app:'연애 오행 테스트 = 두근사주'};
+var APP={head:'두근사주',tag:'카톡 답장 하나로 보는 연애 오행',feat:'오행 테스트 · 호감의 결 · 답장 추천',storeA:'Android · 사주랩',storeB:'iOS · Decova'};
+var SHOTS={home:'/screenshots/home.jpg',gauge:'/screenshots/gauge.jpg',reply:'/screenshots/reply.jpg'};
+var BRAND='두근사주 · 카톡 답장 5개면 끝';
+var DUR=34000, T_Q=3000, T_MAP=9000, T_Q2=16000, T_RC=21000, T_CTA=27000, T_APP=30000;
+var ORDER=['fire','metal','water','earth'];
+
+/* ===== DOM 미리보기 ===== */
+var timers=[];
+function clearAll(){timers.forEach(clearTimeout);timers=[];}
+function at(ms,fn){timers.push(setTimeout(fn,ms));}
+function scene(id){['s-q','s-map','s-q2','s-rc','s-cta','s-app'].forEach(function(s){
+  document.getElementById(s).classList.toggle('active',s===id);});}
+(function initDom(){
+  var qo=document.getElementById('q-opts');
+  qo.innerHTML=Q1.opts.map(function(o,i){return '<div class="opt" id="op'+i+'"><i>'+(i+1)+'</i>'+o.t+'</div>';}).join('');
+  document.getElementById('q2-opts').innerHTML=Q2opts.map(function(t,i){return '<div class="opt" id="op2'+i+'"><i>'+(i+1)+'</i>'+t+'</div>';}).join('');
+  document.getElementById('map-grid').innerHTML=ORDER.map(function(k,i){var T=TYPES[k];
+    return '<div class="tcell" id="tc'+i+'"><div class="num">'+(i+1)+'번을 고른 너</div><div class="h" style="color:'+T.c+'">'+T.h+'</div><div class="n">'+T.name+'</div><div class="o">'+T.one+'</div></div>';}).join('');
+})();
+function reset(){
+  for(var i=0;i<4;i++){document.getElementById('op'+i).classList.remove('show');
+    document.getElementById('op2'+i).classList.remove('show');
+    document.getElementById('tc'+i).classList.remove('show');}
+  document.getElementById('q-cnt').classList.remove('show');
+  document.getElementById('map-hint').classList.remove('show');
+  var g=document.getElementById('rc-gbar');g.style.transition='none';g.style.width='0%';
+  document.getElementById('rc-gv').textContent='0%';
+  var p=document.getElementById('prog');p.style.transition='none';p.style.width='0%';
+}
+function play(fast){
+  clearAll();reset();
+  var k=fast?0.5:1;
+  at(30,function(){var p=document.getElementById('prog');p.style.transition='width '+(DUR*k)+'ms linear';p.style.width='100%';});
+  scene('s-q');
+  for(var i=0;i<4;i++)(function(i){at((T_Q+300+i*650)*k,function(){document.getElementById('op'+i).classList.add('show');});})(i);
+  at((T_Q+3400)*k,function(){document.getElementById('q-cnt').classList.add('show');});
+  at(T_MAP*k,function(){scene('s-map');
+    for(var i=0;i<4;i++)(function(i){at((300+i*900)*k,function(){document.getElementById('tc'+i).classList.add('show');});})(i);
+    at(4600*k,function(){document.getElementById('map-hint').classList.add('show');});});
+  at(T_Q2*k,function(){scene('s-q2');
+    for(var i=0;i<4;i++)(function(i){at((400+i*550)*k,function(){document.getElementById('op2'+i).classList.add('show');});})(i);});
+  at(T_RC*k,function(){scene('s-rc');
+    at(300*k,function(){
+      document.getElementById('rc-gbar').style.transition='width 1.1s cubic-bezier(.2,.8,.2,1)';
+      document.getElementById('rc-gbar').style.width=RC.g+'%';
+      var s=null,el=document.getElementById('rc-gv');
+      function st(ts){if(!s)s=ts;var p=Math.min((ts-s)/1100,1);el.textContent=Math.round(p*RC.g)+'%';if(p<1)requestAnimationFrame(st);}
+      requestAnimationFrame(st);});});
+  at(T_CTA*k,function(){scene('s-cta');});
+  at(T_APP*k,function(){scene('s-app');});
+  at((DUR-400)*k,function(){scene('s-q');});
+}
+window.addEventListener('load',function(){play();});
+
+/* ===== 캔버스 렌더러 (1080×1920) ===== */
+var IMGS={};
+function loadImgs(){
+  return Promise.all(Object.keys(SHOTS).map(function(k){return new Promise(function(res){
+    if(IMGS[k])return res();
+    var im=new Image();im.onload=function(){IMGS[k]=im;res();};im.onerror=function(){res();};im.src=SHOTS[k];
+  });}));
+}
+function ease(p){return p<0?0:p>1?1:1-Math.pow(1-p,3);}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function fnt(w,s,serif){return w+' '+s+'px '+(serif?'Georgia, serif':'Pretendard, "Apple SD Gothic Neo", sans-serif');}
+function wrapText(c,str,max){var out=[],line='';for(var i=0;i<str.length;i++){var t=line+str[i];
+  if(c.measureText(t).width>max&&line){out.push(line);line=str[i]===' '?'':str[i];}else line=t;}
+  if(line)out.push(line);return out;}
+var STARPTS=[[.16,.12],[.8,.2],[.22,.64],[.72,.74],[.5,.42],[.34,.88],[.88,.5]];
+function drawBG(c,t){
+  var g=c.createLinearGradient(0,0,200,1920);
+  g.addColorStop(0,PAL.bg0);g.addColorStop(.55,PAL.bg1);g.addColorStop(1,PAL.bg2);
+  c.fillStyle=g;c.fillRect(0,0,1080,1920);
+  var rg=c.createRadialGradient(870,-60,40,870,-60,760);
+  rg.addColorStop(0,'rgba(217,138,158,.2)');rg.addColorStop(1,'rgba(217,138,158,0)');
+  c.fillStyle=rg;c.fillRect(0,0,1080,900);
+  STARPTS.forEach(function(p,i){var a=.3+.2*Math.sin(t/700+i*1.7);
+    c.fillStyle='rgba(240,212,154,'+Math.max(.08,a)+')';c.beginPath();c.arc(p[0]*1080,p[1]*1920,5,0,7);c.fill();});
+  c.fillStyle='rgba(255,255,255,.14)';rr(c,50,52,980,10,5);c.fill();
+  c.fillStyle=PAL.gold;var pw=980*Math.min(t/DUR,1);if(pw>10){rr(c,50,52,pw,10,5);c.fill();}
+  c.textAlign='center';c.font=fnt(800,38);
+  c.fillStyle='rgba(243,238,246,.78)';c.fillText(BRAND,540,1872);
+}
+function drawBubble(c,msg,y,big){
+  c.font=fnt(700,big?66:56);
+  var w=Math.max(c.measureText(msg).width+110,300),h=big?190:170,x=540-w/2;
+  c.fillStyle=PAL.bub;
+  c.beginPath();c.moveTo(x+26,y);c.arcTo(x+w,y,x+w,y+h,26);c.arcTo(x+w,y+h,x,y+h,26);c.arcTo(x,y+h,x,y,8);c.arcTo(x,y,x+w,y,26);c.closePath();c.fill();
+  c.textAlign='left';c.font=fnt(700,26);c.fillStyle=PAL.bubCap;c.fillText('썸 상대',x+42,y+52);
+  c.font=fnt(700,big?64:54);c.fillStyle=PAL.bubTxt;c.fillText(msg,x+42,y+(big?136:126));
+  c.textAlign='center';
+}
+function drawOption(c,x,y,w,h,num,txt,ap,fsize){
+  c.globalAlpha=ap;
+  c.fillStyle=PAL.opt;rr(c,x,y+(1-ap)*24,w,h,20);c.fill();
+  c.lineWidth=2.5;c.strokeStyle='rgba(255,255,255,.16)';rr(c,x,y+(1-ap)*24,w,h,20);c.stroke();
+  c.textAlign='left';
+  c.font=fnt(800,fsize);c.fillStyle=PAL.gold2;c.fillText(String(num),x+34,y+(1-ap)*24+h/2+fsize*.36);
+  c.font=fnt(600,fsize);c.fillStyle='#e9e1f2';c.fillText(txt,x+34+fsize*1.4,y+(1-ap)*24+h/2+fsize*.36);
+  c.textAlign='center';c.globalAlpha=1;
+}
+function drawQ(c,t){
+  c.textAlign='center';
+  c.font=fnt(700,40);c.fillStyle=PAL.rose2;c.fillText(Q1.label,540,300);
+  c.font=fnt(800,84);c.fillStyle='#fff';c.fillText('이 톡, 네 답장은?',540,412);
+  drawBubble(c,Q1.msg,500,true);
+  for(var i=0;i<4;i++){
+    var ap=ease((t-(T_Q+300+i*650))/450);if(ap<=0)continue;
+    drawOption(c,90,830+i*172,900,140,i+1,Q1.opts[i].t,ap,40);
+  }
+  if(t>T_Q+3400){var a=ease((t-T_Q-3400)/400);c.globalAlpha=a;
+    c.font=fnt(800,46);c.fillStyle=PAL.gold2;c.fillText('마음속으로 하나만 — 3 · 2 · 1',540,1620);c.globalAlpha=1;}
+}
+function drawMap(c,t){
+  var tl=t-T_MAP;
+  c.font=fnt(700,40);c.fillStyle=PAL.rose2;c.fillText('네 답장이 곧 네 결',540,300);
+  c.font=fnt(800,80);c.fillStyle=PAL.gold2;c.fillText('번호별 판독',540,406);
+  var cw=430,ch=470,gx=[85,565],gy=[500,1000];
+  for(var i=0;i<4;i++){
+    var ap=ease((tl-(300+i*900))/450);if(ap<=0)continue;
+    var T=TYPES[ORDER[i]],x=gx[i%2],y=gy[(i/2)|0];
+    c.globalAlpha=ap;
+    c.fillStyle=PAL.opt;rr(c,x,y,cw,ch,26);c.fill();
+    c.lineWidth=2.5;c.strokeStyle=T.c+'66';rr(c,x,y,cw,ch,26);c.stroke();
+    c.font=fnt(800,30);c.fillStyle=PAL.gold2;c.fillText((i+1)+'번을 고른 너',x+cw/2,y+66);
+    c.font=fnt(800,150,true);c.fillStyle=T.c;c.fillText(T.h,x+cw/2,y+240);
+    c.font=fnt(800,44);c.fillStyle='#fff';c.fillText(T.name,x+cw/2,y+318);
+    c.font=fnt(600,29);c.fillStyle=PAL.muted;
+    var lines=wrapText(c,T.one,cw-70);
+    lines.forEach(function(L,li){c.fillText(L,x+cw/2,y+374+li*40);});
+    c.globalAlpha=1;
+  }
+  if(tl>4600){var a=ease((tl-4600)/400);c.globalAlpha=a;
+    c.font=fnt(800,42);c.fillStyle=PAL.gold2;c.fillText('캡처해두고 친구한테 물어봐',540,1600);c.globalAlpha=1;}
+}
+function drawQ2(c,t){
+  var tl=t-T_Q2;
+  c.font=fnt(700,40);c.fillStyle=PAL.rose2;c.fillText('근데, 상황이 바뀌면 결도 달라져',540,300);
+  c.font=fnt(800,72);c.fillStyle='#fff';
+  c.fillText('내 개그에 "ㅋ" 하나 왔다.',540,410);
+  c.fillText('너는?',540,505);
+  drawBubble(c,'ㅋ',580,true);
+  for(var i=0;i<4;i++){
+    var ap=ease((tl-(400+i*550))/400);if(ap<=0)continue;
+    drawOption(c,90,900+i*160,900,128,i+1,Q2opts[i],ap,35);
+  }
+}
+function drawRC(c,t){
+  var tl=t-T_RC;
+  c.font=fnt(700,40);c.fillStyle=PAL.rose2;c.fillText('5개 다 고르면, 이런 카드가 나와',540,300);
+  var cw=620,ch=900,x=540-cw/2,y=400;
+  c.fillStyle='#1c1024';rr(c,x,y,cw,ch,40);c.fill();
+  c.lineWidth=4;c.strokeStyle='rgba(217,179,106,.6)';rr(c,x,y,cw,ch,40);c.stroke();
+  c.lineWidth=2;c.strokeStyle='rgba(217,179,106,.25)';rr(c,x+18,y+18,cw-36,ch-36,28);c.stroke();
+  c.font=fnt(800,190,true);c.fillStyle=RC.c;c.fillText(RC.h,540,y+250);
+  c.font=fnt(800,58);c.fillStyle='#fff';c.fillText(RC.name,540,y+350);
+  c.font=fnt(600,32);c.fillStyle=PAL.rose2;c.fillText(RC.d,540,y+410);
+  var p=ease(Math.max(0,tl-300)/1100),gv=Math.round(p*RC.g);
+  c.font=fnt(700,30);c.textAlign='left';c.fillStyle=PAL.muted;c.fillText('설렘 발화점',x+70,y+520);
+  c.textAlign='right';c.font=fnt(800,44);c.fillStyle=PAL.gold2;c.fillText(gv+'%',x+cw-70,y+522);
+  c.textAlign='center';
+  c.fillStyle='rgba(255,255,255,.12)';rr(c,x+70,y+550,cw-140,18,9);c.fill();
+  if(p>0.01){var gg=c.createLinearGradient(x+70,0,x+cw-70,0);gg.addColorStop(0,PAL.gold);gg.addColorStop(1,RC.c);
+    c.fillStyle=gg;rr(c,x+70,y+550,(cw-140)*p*RC.g/100,18,9);c.fill();}
+  c.font=fnt(600,30);c.fillStyle='#e9e1f2';
+  var lines=wrapText(c,RC.hb,cw-130);
+  lines.forEach(function(L,i){c.fillText(L,540,y+660+i*46);});
+  c.font=fnt(600,26);c.fillStyle=PAL.muted2;c.fillText('오행 유형은 재미·참고용',540,y+ch-56);
+  if(tl>800){var a=ease((tl-800)/400);c.globalAlpha=a;
+    c.font=fnt(800,42);c.fillStyle=PAL.gold2;c.fillText('저장해서 스토리에 올리는 카드',540,1480);c.globalAlpha=1;}
+}
+function drawCTA(c,t){
+  c.font=fnt(800,96);c.fillStyle='#fff';
+  c.fillText(CTA.big1,540,560);
+  c.font=fnt(800,96);c.fillStyle=PAL.gold2;c.fillText(CTA.big2,540,680);
+  c.font=fnt(800,52);
+  var label=CTA.vote,lw=c.measureText(label).width;
+  var chipW=62,chipH=90,gap=18,total=lw+30+chipW*4+gap*3,sx=540-total/2;
+  c.textAlign='left';c.fillStyle=PAL.gold2;c.fillText(label,sx,880);
+  for(var i=0;i<4;i++){
+    var cx=sx+lw+30+i*(chipW+gap);
+    c.fillStyle='rgba(217,179,106,.08)';rr(c,cx,880-62,chipW,chipH,12);c.fill();
+    c.lineWidth=3;c.strokeStyle='rgba(217,179,106,.65)';rr(c,cx,880-62,chipW,chipH,12);c.stroke();
+    c.textAlign='center';c.font=fnt(800,42);c.fillText(String(i+1),cx+chipW/2,880-2);
+    c.textAlign='left';c.font=fnt(800,52);
+  }
+  c.textAlign='center';
+  var bw=840,by=1010,bh=180;
+  c.fillStyle='rgba(217,138,158,.1)';rr(c,540-bw/2,by,bw,bh,30);c.fill();
+  c.setLineDash([14,10]);c.lineWidth=3;c.strokeStyle='rgba(217,138,158,.42)';rr(c,540-bw/2,by,bw,bh,30);c.stroke();c.setLineDash([]);
+  c.font=fnt(700,40);c.fillStyle=PAL.rose2;
+  c.fillText(CTA.cross1,540,by+74);c.fillText(CTA.cross2,540,by+134);
+  c.font=fnt(800,44);
+  var tw=c.measureText(CTA.app).width+110;
+  c.fillStyle=PAL.gold;rr(c,540-tw/2,1290,tw,108,54);c.fill();
+  c.fillStyle='#241603';c.fillText(CTA.app,540,1360);
+}
+function drawPhone(c,key,fw,fh,fx,fy){
+  c.save();rr(c,fx,fy,fw,fh,28);c.clip();
+  c.fillStyle='#0f0b18';c.fillRect(fx,fy,fw,fh);
+  var img=IMGS[key];if(img){var nh=img.height*fw/img.width;c.drawImage(img,fx,fy,fw,nh);}
+  c.restore();c.lineWidth=3;c.strokeStyle='rgba(217,179,106,.62)';rr(c,fx,fy,fw,fh,28);c.stroke();
+}
+function drawApp(c,t){
+  c.font=fnt(800,100);c.fillStyle=PAL.gold2;c.fillText(APP.head,540,448);
+  c.font=fnt(600,42);c.fillStyle=PAL.rose2;c.fillText(APP.tag,540,536);
+  drawPhone(c,'home',250,515,205,660);
+  drawPhone(c,'reply',250,515,625,660);
+  drawPhone(c,'gauge',330,680,375,580);
+  c.font=fnt(700,38);c.fillStyle=PAL.gold2;c.fillText(APP.feat,540,1330);
+  /* 스토어 필 2개 */
+  c.font=fnt(800,34);
+  var t1=APP.storeA,t2=APP.storeB;
+  var w1=c.measureText(t1).width+76,w2=c.measureText(t2).width+76,gap=24;
+  var x0=540-(w1+w2+gap)/2;
+  c.lineWidth=2.5;c.strokeStyle='rgba(217,179,106,.55)';
+  rr(c,x0,1372,w1,72,36);c.stroke();
+  rr(c,x0+w1+gap,1372,w2,72,36);c.stroke();
+  c.fillStyle=PAL.gold2;
+  c.fillText(t1,x0+w1/2,1418);c.fillText(t2,x0+w1+gap+w2/2,1418);
+}
+function drawFrame(c,t){
+  drawBG(c,t);
+  var FADE=350;
+  function alphaFor(s,e){var a=1;
+    if(t<s+FADE)a=Math.min(a,(t-s)/FADE);
+    if(e&&t>e-FADE)a=Math.min(a,(e-t)/FADE);
+    return Math.max(0,Math.min(1,a));}
+  if(t<T_MAP){c.globalAlpha=alphaFor(0,T_MAP);drawQ(c,t);}
+  else if(t<T_Q2){c.globalAlpha=alphaFor(T_MAP,T_Q2);drawMap(c,t);}
+  else if(t<T_RC){c.globalAlpha=alphaFor(T_Q2,T_RC);drawQ2(c,t);}
+  else if(t<T_CTA){c.globalAlpha=alphaFor(T_RC,T_CTA);drawRC(c,t);}
+  else if(t<T_APP){c.globalAlpha=alphaFor(T_CTA,T_APP);drawCTA(c,t);}
+  else{c.globalAlpha=alphaFor(T_APP,DUR);drawApp(c,t);}
+  c.globalAlpha=1;
+}
+function vstat(m){document.getElementById('vstatus').textContent=m;}
+var recording=false;
+async function saveVideo(){
+  if(recording)return;
+  var btn=document.getElementById('vbtn');
+  try{
+    recording=true;btn.disabled=true;
+    vstat('폰트·이미지 준비 중…');
+    await loadImgs();
+    if(document.fonts){try{
+      await Promise.all(['800 96px','800 84px','700 40px','600 30px','800 150px','600 42px']
+        .map(function(f){return document.fonts.load(f.replace('px','px ')+'Pretendard');}));
+      await document.fonts.ready;}catch(e){}}
+    var cv=document.getElementById('vcv'),c=cv.getContext('2d');
+    if(!window.MediaRecorder||!cv.captureStream)throw new Error('이 브라우저는 영상 녹화를 지원하지 않아요 — 크롬 최신 버전에서 열어주세요.');
+    var mimes=['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm'];
+    var mime='';for(var i=0;i<mimes.length;i++){if(MediaRecorder.isTypeSupported(mimes[i])){mime=mimes[i];break;}}
+    if(!mime)throw new Error('지원되는 영상 형식이 없어요 — 크롬을 권장해요.');
+    var ext=mime.indexOf('mp4')>-1?'mp4':'webm';
+    drawFrame(c,0);
+    var stream=cv.captureStream(30);
+    var rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:9000000});
+    var chunks=[];rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
+    var done=new Promise(function(res){rec.onstop=res;});
+    rec.start(1000);
+    var t0=performance.now();
+    await new Promise(function(res){(function loop(){
+      var t=performance.now()-t0;
+      if(t>=DUR){res();return;}
+      drawFrame(c,t);
+      if(Math.floor(t/1000)!==Math.floor((t-66)/1000))vstat('영상 렌더 중… '+Math.ceil((DUR-t)/1000)+'초 남음 (탭 그대로 두기)');
+      requestAnimationFrame(loop);})();});
+    drawFrame(c,DUR-1);
+    rec.stop();await done;
+    var blob=new Blob(chunks,{type:mime.split(';')[0]});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');a.download='두근사주_릴스_오행퀴즈_0703.'+ext;a.href=url;
+    document.body.appendChild(a);a.click();
+    setTimeout(function(){if(a.parentNode)a.parentNode.removeChild(a);URL.revokeObjectURL(url);},1500);
+    vstat('저장 완료 — 다운로드 폴더 확인 ('+(blob.size/1048576).toFixed(1)+'MB). 음원은 업로드 앱에서!');
+  }catch(e){vstat('오류: '+e.message);if(window.console)console.error(e);}
+  finally{recording=false;btn.disabled=false;}
+}
+</script>
+</body>
+</html>
