@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- P301 — 아침 스토리 그림(1080×1920). scripts/make-story.mjs 가 # 뒤에 그날 값을 붙여 60장을 찍는다.
+     위 250px·아래 340px 은 인스타 버튼에 가려서 비워 둔다. -->
+<html lang="ko">
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    width: 1080px; height: 1920px; overflow: hidden; position: relative; word-break: keep-all;
+    background: #0a0e1b; color: #f3eef9; font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif;
+  }
+  .glow { position: absolute; inset: 0; mix-blend-mode: screen; background: radial-gradient(760px 620px at 50% 41%, color-mix(in srgb, var(--c) 30%, transparent), transparent 74%); }
+  .cat {
+    position: absolute; left: 50%; top: 545px; width: 900px; transform: translateX(-50%);
+    -webkit-mask-image: radial-gradient(330px 250px at 50% 50%, #000 62%, transparent 100%);
+  }
+  main { position: absolute; inset: 250px 84px 340px; display: flex; flex-direction: column; text-align: center; }
+  .brand { font-size: 34px; font-weight: 600; color: #f0d49a; }
+  h1 { font-size: 112px; font-weight: 800; line-height: 1.18; letter-spacing: -0.03em; margin-top: 22px; }
+  h1 b { color: color-mix(in srgb, var(--c) 72%, #fff); }
+  .gap { height: 470px; flex: none; }
+  h2 { font-size: 44px; font-weight: 700; }
+  ol { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 24px; }
+  li { background: #161b2e; border: 2px solid color-mix(in srgb, var(--c) 55%, transparent); border-radius: 30px; padding: 26px 0 28px; font-size: 62px; font-weight: 800; letter-spacing: -0.02em; }
+  .careful { font-size: 36px; color: #c9c3d6; margin-top: 24px; }
+  .careful b { color: #f3eef9; }
+  .cta { margin-top: auto; background: #f0d49a; color: #241603; border-radius: 34px; padding: 30px 36px 32px; }
+  .cta p { font-size: 48px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+  .cta small { display: block; font-size: 35px; font-weight: 600; margin-top: 8px; }
+</style>
+<img class="cat" src="../public/nyang_default.png" alt="" />
+<div class="glow"></div>
+<main>
+  <p class="brand">두근사주 오늘의 연애운</p>
+  <h1>오늘은<br /><b id="day"></b>의 날</h1>
+  <div class="gap"></div>
+  <h2>오늘 연애운이 열리는 띠</h2>
+  <ol id="good"></ol>
+  <p class="careful">말조심할 띠는 <b id="careful"></b></p>
+  <div class="cta">
+    <p>생일 8자리로 답장하면<br />내 연애운이 바로 와요</p>
+    <small>예) 19960314</small>
+  </div>
+</main>
+<script>
+  const d = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+  document.body.style.setProperty("--c", d.color);
+  day.textContent = d.day;
+  careful.textContent = d.careful;
+  for (const x of d.good) good.append(Object.assign(document.createElement("li"), { textContent: x }));
+</script>
+</html>
