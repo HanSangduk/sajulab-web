@@ -66,7 +66,8 @@ function solarDay(y: number, m: number, d: number): number | null {
 function lunarDay(y: number, m: number, d: number, leap: boolean): number | null {
   for (let e = Date.UTC(y, 0, 20) / DAY, end = e + 400; e < end; e++) {
     const p = Object.fromEntries(DANGI.formatToParts(e * DAY).map((x) => [x.type as string, x.value]));
-    if (+p.relatedYear === y && +p.day === d && p.month === (leap ? `${m}bis` : `${m}`)) return e;
+    // 안드로이드 크롬은 달을 «03»으로, 다른 곳은 «3»으로 준다. 윤달에는 어디서나 뒤에 bis 가 붙는다
+    if (+p.relatedYear === y && +p.day === d && p.month.replace(/^0/, "") === (leap ? `${m}bis` : `${m}`)) return e;
   }
   return null;
 }

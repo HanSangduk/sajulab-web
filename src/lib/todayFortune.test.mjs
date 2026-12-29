@@ -61,6 +61,16 @@ test("음력과 윤달", () => {
   }
 });
 
+test("안드로이드 크롬처럼 음력 달을 «03»으로 줘도 읽는다", (t) => {
+  const real = Intl.DateTimeFormat.prototype.formatToParts;
+  t.mock.method(Intl.DateTimeFormat.prototype, "formatToParts", function (...a) {
+    return real.apply(this, a).map((p) => ({ ...p, value: p.value.replace(/^\d(?!\d)/, "0$&") }));
+  });
+  assert.equal(day("음력 19960314"), "1996년 5월 1일 무술");
+  assert.equal(day("음력 19950803"), "1995년 8월 28일 신묘");
+  assert.equal(day("음력 윤달 19950803"), "1995년 9월 27일 신유");
+});
+
 test("1935~2012년 어느 날이든 이름과 함께 적어도 그날로 읽는다", () => {
   for (let t = Date.UTC(1935, 0, 3); t < Date.UTC(2012, 11, 20); t += 211 * 864e5) {
     const [y, m, d] = new Date(t).toISOString().slice(0, 10).split("-");
