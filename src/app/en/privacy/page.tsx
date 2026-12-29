@@ -8,7 +8,7 @@ export default function PrivacyPageEn() {
   return (
     <LegalLayout
       title="Privacy Policy"
-      updatedAt="June 10, 2026"
+      updatedAt="December 29, 2026"
       lang="en"
       altHref="/privacy"
     >
@@ -108,6 +108,18 @@ export default function PrivacyPageEn() {
           </tr>
           <tr>
             <td>Optional</td>
+            <td>
+              Content sent by Instagram DM (such as date of birth),
+              Instagram-scoped user ID
+            </td>
+            <td>
+              Automatic reply with the birth-day animal and today&apos;s love
+              fortune, and answering inquiries (not stored on the automatic
+              reply server)
+            </td>
+          </tr>
+          <tr>
+            <td>Optional</td>
             <td>Purchase receipts and subscription status</td>
             <td>
               Providing paid services, payment verification, and purchase
@@ -122,7 +134,8 @@ export default function PrivacyPageEn() {
       <h3>2. Collection methods</h3>
       <p>
         Information is collected only when users directly enter or upload it
-        within the app. The Developer does not collect personal information
+        within the app, or send it to our Instagram account by DM. The
+        Developer does not collect personal information
         from third parties without the user&apos;s separate consent. Where a
         user enters another person&apos;s information (e.g., in Dugeun Saju or
         compatibility analysis), such information is collected solely through
@@ -147,6 +160,7 @@ export default function PrivacyPageEn() {
           Sending push notifications (e.g., analysis-completion alerts) and,
           with separate consent, marketing communications
         </li>
+        <li>Automatic Instagram DM replies and answering inquiries</li>
         <li>Service improvement and statistical analysis (de-identified data)</li>
       </ol>
 
@@ -209,6 +223,16 @@ export default function PrivacyPageEn() {
             </td>
           </tr>
           <tr>
+            <td>Content sent by Instagram DM, Instagram-scoped user ID</td>
+            <td>Discarded as soon as it is processed (not stored)</td>
+            <td>
+              The conversation itself remains in the Instagram inbox; users can
+              unsend a message or delete the chat. A date of birth entered on
+              the web page (/today) is calculated only in the user&apos;s
+              browser and is not transmitted
+            </td>
+          </tr>
+          <tr>
             <td>Payment records (purchase receipts, transaction identifiers)</td>
             <td>5 years under the E-Commerce Act of Korea</td>
             <td>
@@ -250,6 +274,10 @@ export default function PrivacyPageEn() {
               push notification delivery (FCM)
             </td>
           </tr>
+          <tr>
+            <td>Vercel Inc.</td>
+            <td>Website hosting, processing of automatic Instagram DM replies</td>
+          </tr>
         </tbody>
       </table>
       <p>
@@ -271,11 +299,13 @@ export default function PrivacyPageEn() {
           <tr>
             <th>Item</th>
             <th>Google LLC (GCP &amp; Firebase)</th>
+            <th>Vercel Inc.</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td>Country</td>
+            <td>United States</td>
             <td>United States</td>
           </tr>
           <tr>
@@ -286,10 +316,15 @@ export default function PrivacyPageEn() {
               authentication data, push notification token, purchase receipts
               and subscription status
             </td>
+            <td>
+              Content sent by Instagram DM (such as date of birth),
+              Instagram-scoped user ID
+            </td>
           </tr>
           <tr>
             <td>Timing and method</td>
             <td>Transmitted over the network as the Service is used</td>
+            <td>Transmitted over the network when the DM is sent</td>
           </tr>
           <tr>
             <td>Purpose</td>
@@ -297,6 +332,7 @@ export default function PrivacyPageEn() {
               Cloud server operation, AI analysis processing, authentication,
               notification delivery, payment verification
             </td>
+            <td>Website hosting, calculating the automatic reply</td>
           </tr>
           <tr>
             <td>Retention</td>
@@ -304,6 +340,7 @@ export default function PrivacyPageEn() {
               Duration of service use (payment records: 5 years under the
               E-Commerce Act of Korea)
             </td>
+            <td>Not stored</td>
           </tr>
         </tbody>
       </table>
@@ -381,8 +418,9 @@ export default function PrivacyPageEn() {
 
       <h2>Article 12 (Changes to This Privacy Policy)</h2>
       <p>
-        This Privacy Policy was enacted on May 18, 2026 and amended on June
-        10, 2026; the amended version applies from the amendment date. Any
+        This Privacy Policy was enacted on May 18, 2026 and last amended on
+        December 29, 2026; the amended version applies from the amendment
+        date. Any
         changes will be announced in the app and on this page.
       </p>
       <ul>
@@ -394,6 +432,10 @@ export default function PrivacyPageEn() {
           added the overseas transfer article; added Firebase to the
           outsourcing list; corrected the payment processing description —
           Google Play in-app billing; updated statutory references)
+        </li>
+        <li>
+          December 29, 2026 — Amended (added automatic Instagram DM replies;
+          added Vercel to the outsourcing and overseas transfer articles)
         </li>
       </ul>
     </LegalLayout>

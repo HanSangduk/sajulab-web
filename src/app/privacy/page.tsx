@@ -8,7 +8,7 @@ export default function PrivacyPage() {
   return (
     <LegalLayout
       title="개인정보 처리방침"
-      updatedAt="2026년 6월 10일"
+      updatedAt="2026년 12월 29일"
       altHref="/en/privacy"
     >
       <h2>제1조 (목적)</h2>
@@ -80,6 +80,14 @@ export default function PrivacyPage() {
           </tr>
           <tr>
             <td>선택</td>
+            <td>인스타그램 DM으로 보낸 내용(생년월일 등), 인스타그램 이용자 식별번호</td>
+            <td>
+              태어난 날의 동물과 오늘의 연애운 자동 답장, 문의 답변 (자동 답장
+              서버에는 저장하지 않음)
+            </td>
+          </tr>
+          <tr>
+            <td>선택</td>
             <td>구매 영수증·구독 상태</td>
             <td>
               유료 서비스 제공, 결제 검증 및 구매 복원. 결제는 Google Play
@@ -92,7 +100,8 @@ export default function PrivacyPage() {
 
       <h3>2. 수집 방법</h3>
       <p>
-        앱 내에서 이용자가 직접 입력하거나 업로드하는 방식으로 수집합니다.
+        앱 내에서 이용자가 직접 입력하거나 업로드하는 방식, 인스타그램
+        계정에 DM을 보내는 방식으로 수집합니다.
         이용자의 별도 동의 없이 제3자로부터 개인정보를 수집하지 않습니다.
         두근 사주·궁합 등에서 이용자가 타인의 정보를 입력하는 경우, 해당
         정보는 이용자의 입력을 통해서만 수집되며, 이용자는 해당 정보를
@@ -109,6 +118,7 @@ export default function PrivacyPage() {
         <li>
           푸시 알림 발송 (분석 완료 안내 등) 및 별도 동의 시 마케팅 정보 전송
         </li>
+        <li>인스타그램 DM 자동 답장 및 문의 답변</li>
         <li>서비스 개선 및 통계 분석 (비식별 정보)</li>
       </ol>
 
@@ -157,6 +167,16 @@ export default function PrivacyPage() {
             <td>알림 비활성화 또는 회원 탈퇴 시 즉시 무효화</td>
           </tr>
           <tr>
+            <td>인스타그램 DM으로 보낸 내용, 이용자 식별번호</td>
+            <td>처리 즉시 파기 (저장하지 않음)</td>
+            <td>
+              주고받은 대화는 인스타그램 대화함에 남으며, 이용자가 메시지
+              전송을 취소하거나 대화를 삭제할 수 있음. 웹 페이지(/today)에
+              넣은 생년월일은 이용자의 브라우저 안에서만 계산하고 전송하지
+              않음
+            </td>
+          </tr>
+          <tr>
             <td>결제 기록 (구매 영수증·거래 식별자)</td>
             <td>전자상거래법에 따라 5년</td>
             <td>
@@ -194,6 +214,10 @@ export default function PrivacyPage() {
             <td>Firebase (Google LLC)</td>
             <td>이용자 인증 (익명 인증·Google 계정 연동), 푸시 알림 발송 (FCM)</td>
           </tr>
+          <tr>
+            <td>Vercel Inc.</td>
+            <td>웹사이트 운영, 인스타그램 DM 자동 답장 처리</td>
+          </tr>
         </tbody>
       </table>
       <p>
@@ -212,11 +236,13 @@ export default function PrivacyPage() {
           <tr>
             <th>구분</th>
             <th>Google LLC (GCP·Firebase)</th>
+            <th>Vercel Inc.</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td>이전 국가</td>
+            <td>미국</td>
             <td>미국</td>
           </tr>
           <tr>
@@ -226,22 +252,26 @@ export default function PrivacyPage() {
               텍스트, 채팅 메시지, 인증 정보, 푸시 알림 토큰, 구매
               영수증·구독 상태
             </td>
+            <td>인스타그램 DM으로 보낸 내용(생년월일 등), 이용자 식별번호</td>
           </tr>
           <tr>
             <td>이전 일시 및 방법</td>
             <td>서비스 이용 시점에 네트워크를 통한 수시 전송</td>
+            <td>DM을 보낸 시점에 네트워크를 통한 전송</td>
           </tr>
           <tr>
             <td>이전 목적</td>
             <td>
               클라우드 서버 운영, AI 분석 처리, 인증, 알림 발송, 결제 검증
             </td>
+            <td>웹사이트 운영, 자동 답장 계산</td>
           </tr>
           <tr>
             <td>보유 기간</td>
             <td>
               서비스 이용 기간 (결제 기록은 전자상거래법에 따라 5년)
             </td>
+            <td>저장하지 않음</td>
           </tr>
         </tbody>
       </table>
@@ -313,8 +343,8 @@ export default function PrivacyPage() {
 
       <h2>제12조 (개인정보 처리방침의 변경)</h2>
       <p>
-        이 개인정보 처리방침은 2026년 5월 18일 제정되었으며, 2026년 6월
-        10일 개정되어 개정일부터 적용됩니다. 변경 사항이 있을 경우 앱 내
+        이 개인정보 처리방침은 2026년 5월 18일 제정되었으며, 2026년 12월
+        29일 개정되어 개정일부터 적용됩니다. 변경 사항이 있을 경우 앱 내
         공지 및 본 페이지를 통해 안내합니다.
       </p>
       <ul>
@@ -324,6 +354,10 @@ export default function PrivacyPage() {
           토큰·채팅 메시지·두근 사주 상대방 정보, 카카오톡 대화의 기기 내
           OCR 처리 명시, 국외 이전 조항 신설, 위탁 현황에 Firebase 추가,
           결제 처리 표기 정정 — Google Play 인앱 결제, 인용 조문 현행화)
+        </li>
+        <li>
+          2026년 12월 29일 — 개정 (인스타그램 DM 자동 답장 항목 추가, 위탁·국외
+          이전에 Vercel 추가)
         </li>
       </ul>
     </LegalLayout>
