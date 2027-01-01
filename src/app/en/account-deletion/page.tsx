@@ -10,7 +10,7 @@ export default function AccountDeletionPageEn() {
   return (
     <LegalLayout
       title="Account Deletion Guide"
-      updatedAt="May 18, 2026"
+      updatedAt="January 2, 2027"
       lang="en"
       altHref="/account-deletion"
     >
@@ -21,32 +21,10 @@ export default function AccountDeletionPageEn() {
         </em>
       </p>
 
-      <h2>1. Delete your account in the app (recommended)</h2>
-      <p>The fastest way is to delete your account directly in the Sajulab app.</p>
-      <ol>
-        <li>
-          Open the Sajulab app → bottom tab <strong>&quot;My Info&quot;</strong>
-        </li>
-        <li>
-          Gear icon (⚙️) at the top right → <strong>&quot;Settings&quot;</strong>
-        </li>
-        <li>
-          Tap <strong>&quot;Delete Account&quot;</strong> in the{" "}
-          <strong>&quot;Data&quot;</strong> section
-        </li>
-        <li>
-          Confirm <strong>&quot;Delete&quot;</strong> in the dialog
-        </li>
-      </ol>
+      <h2>1. Request by email (recommended)</h2>
       <p>
-        Your device session (authentication) and FCM token are invalidated
-        immediately, and all data is permanently deleted after 30 days.
-      </p>
-
-      <h2>2. Request by email (alternative)</h2>
-      <p>
-        If you have already deleted the app or cannot follow the in-app steps,
-        you can request deletion by email.
+        This is the surest way. It works even if you have deleted the app or the
+        app does not open.
       </p>
       <ul>
         <li>
@@ -72,6 +50,32 @@ export default function AccountDeletionPageEn() {
         <strong>7 business days</strong> of receiving your request.
       </p>
 
+      <h2>2. Delete your account in the app</h2>
+      <p>
+        While the app can connect to our server, you can also delete your account
+        in the Sajulab app. If it cannot connect, please request deletion by
+        email as described above.
+      </p>
+      <ol>
+        <li>
+          Open the Sajulab app → bottom tab <strong>&quot;My Info&quot;</strong>
+        </li>
+        <li>
+          Gear icon (⚙️) at the top right → <strong>&quot;Settings&quot;</strong>
+        </li>
+        <li>
+          Tap <strong>&quot;Delete Account&quot;</strong> in the{" "}
+          <strong>&quot;Data&quot;</strong> section
+        </li>
+        <li>
+          Confirm <strong>&quot;Delete&quot;</strong> in the dialog
+        </li>
+      </ol>
+      <p>
+        Your device session (authentication) and FCM token are invalidated
+        immediately, and all data is permanently deleted after 30 days.
+      </p>
+
       <h2>3. Data that is deleted</h2>
       <p>The following items are deleted when you delete your account.</p>
 
@@ -95,7 +99,8 @@ export default function AccountDeletionPageEn() {
       <p>
         If you open the Sajulab app again on the same device within{" "}
         <strong>30 days</strong> of deletion, your data is restored
-        automatically. After 30 days, it is permanently deleted.
+        automatically. If the app does not open, contact us at the email above.
+        After 30 days, it is permanently deleted.
       </p>
 
       <h2>5. Subscriptions must be canceled separately</h2>

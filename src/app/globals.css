@@ -53,3 +53,13 @@
 .legal-content th {
   @apply bg-gray-50 font-semibold;
 }
+
+/* 사주랩 문서만(데코바 문서도 .legal-content 를 쓴다): 링크를 글과 구분하고, 좁은 폰에서 긴 주소와 표가 화면을 옆으로 밀지 않게 한다 */
+.saju-legal a {
+  @apply text-saju-primary underline;
+  overflow-wrap: anywhere;
+}
+
+.saju-legal :is(th, td) {
+  @apply hyphens-auto px-2 sm:px-4;
+}

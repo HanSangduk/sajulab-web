@@ -44,7 +44,7 @@ export default function LegalLayout({
 }: LegalLayoutProps) {
   const t = STRINGS[lang];
   return (
-    <div className="min-h-screen bg-white">
+    <div lang={lang} className="min-h-screen bg-white">
       {/* Header */}
       <header className="border-b border-gray-200">
         <div className="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between">
@@ -73,7 +73,7 @@ export default function LegalLayout({
         <p className="text-sm text-gray-400 mb-8">
           {t.updated}: {updatedAt}
         </p>
-        <div className="legal-content">{children}</div>
+        <div className="legal-content saju-legal">{children}</div>
       </main>
 
       {/* Footer */}

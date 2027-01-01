@@ -9,7 +9,7 @@ export const metadata = {
 
 export default function SupportPage() {
   return (
-    <LegalLayout title="고객 지원" updatedAt="2026년 6월 3일" altHref="/en/support">
+    <LegalLayout title="고객 지원" updatedAt="2027년 1월 2일" altHref="/en/support">
       <p>
         두근사주를 이용해 주셔서 감사합니다. 궁금한 점이나 불편한 점이 있으면
         아래 안내를 확인하시거나 이메일로 문의해 주세요. 1인 개발자가 직접
@@ -68,20 +68,29 @@ export default function SupportPage() {
 
       <h3>결제는 어떻게 하나요?</h3>
       <p>
-        모든 결제는 <strong>Apple App Store 인앱 결제</strong>를 통해
-        이루어집니다. 개발자는 이용자의 카드번호 등 결제 정보를 직접 수집하거나
-        보관하지 않습니다. 결제 내역은 Apple 계정의 구매 내역에서 확인하실 수
-        있습니다.
+        iPhone 앱은 <strong>Apple App Store</strong>, Android 앱은{" "}
+        <strong>Google Play</strong> 인앱 결제를 통해 이루어집니다. 개발자는
+        이용자의 카드번호 등 결제 정보를 직접 수집하거나 보관하지 않습니다. 결제
+        내역은 Apple 계정의 구매 내역이나 Google Play의 주문 내역에서 확인하실
+        수 있습니다.
       </p>
 
       <h3>환불받고 싶어요</h3>
       <p>
-        App Store 인앱 결제 환불은 Apple이 처리합니다. 아래 경로로 직접 요청해
-        주세요.
+        결제한 스토어에서 직접 요청해 주세요.
       </p>
       <ul>
         <li>
-          웹:{" "}
+          <strong>Google Play</strong>:{" "}
+          <a href="https://play.google.com" target="_blank" rel="noopener noreferrer">
+            play.google.com
+          </a>{" "}
+          접속 → 오른쪽 위 프로필 사진 → 결제 및 정기 결제 → 예산 및 주문 내역
+          → 해당 주문의 문제 신고. 결제한 지 48시간이 지났다면 위 이메일로
+          문의해 주세요.
+        </li>
+        <li>
+          <strong>App Store</strong>:{" "}
           <a
             href="https://reportaproblem.apple.com"
             target="_blank"
@@ -91,29 +100,48 @@ export default function SupportPage() {
           </a>{" "}
           접속 → Apple 계정 로그인 → 해당 결제 항목 선택 → 환불 요청
         </li>
-        <li>
-          기기: 설정 → 본인 이름 → 미디어 및 구입 항목 → 구입 내역에서 요청
-        </li>
       </ul>
       <p>
         개발자 측 서비스 장애로 결제 후 결과를 정상적으로 받지 못하신 경우, 위
-        이메일로 문의해 주시면 재처리 또는 환불을 도와드립니다. 환불 정책의
-        자세한 내용은 <Link href="/terms">이용약관</Link>을 참고해 주세요.
+        이메일로 문의해 주시면 환불을 도와드립니다. 환불 정책의 자세한 내용은 <Link href="/terms">이용약관</Link>을 참고해 주세요.
       </p>
+
+      <h3>구독을 해지하고 싶어요</h3>
+      <p>앱을 지우는 것만으로는 구독이 해지되지 않습니다.</p>
+      <ul>
+        <li>
+          <strong>Google Play</strong>:{" "}
+          <a
+            href="https://play.google.com/store/account/subscriptions"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            play.google.com/store/account/subscriptions
+          </a>{" "}
+          접속 → 해당 구독 선택 → 정기 결제 취소
+        </li>
+        <li>
+          <strong>App Store</strong>: 설정 → 본인 이름 → 구독 → 해당 구독 선택 →
+          구독 취소
+        </li>
+      </ul>
 
       <h3>구매가 처리되지 않거나 결제했는데 이용권이 없어요</h3>
       <ul>
-        <li>네트워크 연결 상태를 확인한 뒤 앱을 다시 실행해 주세요.</li>
         <li>
-          그래도 반영되지 않으면 결제 영수증(Apple 이메일)과 함께 위 이메일로
-          문의해 주세요. 확인 후 빠르게 처리해 드립니다.
+          Google Play에서 결제한 지 48시간이 안 지났다면 위 «환불받고
+          싶어요»의 순서대로 바로 환불을 요청해 주세요.
+        </li>
+        <li>
+          48시간이 지났거나 환불되지 않았다면 결제 영수증(Apple이나 Google
+          Play가 보낸 이메일)과 함께 위 이메일로 문의해 주세요.
         </li>
       </ul>
 
       <h3>계정을 삭제하고 싶어요</h3>
       <p>
-        앱 내 설정에서 직접 탈퇴하거나 이메일로 요청하실 수 있습니다. 자세한
-        절차와 삭제되는 데이터 항목은{" "}
+        위 이메일로 요청해 주세요. 앱이 서버에 연결될 때는 앱 설정에서도 탈퇴할
+        수 있습니다. 자세한 절차와 삭제되는 데이터 항목은{" "}
         <Link href="/account-deletion">회원 탈퇴 안내</Link> 페이지를 참고해
         주세요.
       </p>

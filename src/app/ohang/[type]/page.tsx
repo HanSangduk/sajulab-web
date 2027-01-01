@@ -2,8 +2,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { SITE, PLAY_URL } from "@/lib/constants";
-import { DECOVA_APPSTORE_URL } from "@/lib/decova";
+import { SITE } from "@/lib/constants";
 import { OHANG, OHANG_ORDER, isElement } from "@/lib/ohang";
 import ShareBar from "../../t/ShareBar";
 import OhangResultTracker from "./OhangResultTracker";
@@ -130,7 +129,7 @@ export default async function OhangResultPage({ params }: Props) {
           outlineClass="border-[#D9B36A]/50 text-[#F0D49A] hover:border-[#D9B36A]"
         />
 
-        {/* 앱 CTA */}
+        {/* 생일 궁합으로 */}
         <section className="rounded-2xl border border-[#D9B36A]/30 bg-gradient-to-br from-[#241226] to-[#140B1C] p-6 text-center">
           <p className="text-[17px] font-bold leading-snug">
             이 결이 <span className="text-[#F0D49A]">그 사람</span>이랑 맞는지는
@@ -143,23 +142,6 @@ export default async function OhangResultPage({ params }: Props) {
           >
             생일로 궁합 보기
           </Link>
-          <p className="mt-6 text-xs text-[#A99CB8]">
-            카톡 캡처 한 장이면 호감도·다음 답장까지 — 두근사주
-          </p>
-          <div className="mt-3 flex flex-col gap-2.5 sm:flex-row">
-            <a
-              href={DECOVA_APPSTORE_URL}
-              className="flex-1 rounded-full border border-[#D9B36A]/50 px-5 py-3.5 text-sm font-semibold text-[#F0D49A] transition-colors hover:border-[#D9B36A]"
-            >
-              App Store에서 받기
-            </a>
-            <a
-              href={PLAY_URL}
-              className="flex-1 rounded-full border border-[#D9B36A]/50 px-5 py-3.5 text-sm font-semibold text-[#F0D49A] transition-colors hover:border-[#D9B36A]"
-            >
-              Google Play에서 받기
-            </a>
-          </div>
         </section>
 
         {/* 다른 결 보기 · 다시하기 */}

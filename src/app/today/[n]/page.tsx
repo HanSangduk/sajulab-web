@@ -1,5 +1,5 @@
 // P302 — 태어난 날의 동물 한 마리마다 한 장(/today/0 … /today/59). 60장을 배포할 때 미리 만들어 두어 볼 때마다 드는 비용이 없다.
-// DM 의 «자세히 보고 공유하기», 친구가 보낸 링크, «경술일주 2027년» 같은 검색이 모두 여기로 온다.
+// DM 의 «자세히 보기», 친구가 보낸 링크, «경술일주 2027년» 같은 검색이 모두 여기로 온다.
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE } from "@/lib/constants";

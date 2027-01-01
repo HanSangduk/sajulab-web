@@ -11,7 +11,7 @@ export default function SupportPageEn() {
   return (
     <LegalLayout
       title="Support"
-      updatedAt="June 3, 2026"
+      updatedAt="January 2, 2027"
       lang="en"
       altHref="/support"
     >
@@ -87,21 +87,30 @@ export default function SupportPageEn() {
 
       <h3>How do payments work?</h3>
       <p>
-        All payments are processed through{" "}
-        <strong>Apple App Store in-app purchases</strong>. The developer does
-        not directly collect or store your payment information, such as card
-        numbers. You can view your payment history in your Apple account
-        purchase history.
+        Payments are in-app purchases processed by the{" "}
+        <strong>Apple App Store</strong> on iPhone and{" "}
+        <strong>Google Play</strong> on Android. The developer does not directly
+        collect or store your payment information, such as card numbers. You can
+        view your payment history in your Apple account purchase history or your
+        Google Play order history.
       </p>
 
       <h3>I want a refund</h3>
       <p>
-        Refunds for App Store in-app purchases are handled by Apple. Please
-        request one directly via:
+        Please request one from the store where you paid.
       </p>
       <ul>
         <li>
-          Web: go to{" "}
+          <strong>Google Play</strong>: go to{" "}
+          <a href="https://play.google.com" target="_blank" rel="noopener noreferrer">
+            play.google.com
+          </a>{" "}
+          → your profile picture → Payments &amp; subscriptions → Budget &amp;
+          order history → Report a problem on the order. If more than 48 hours
+          have passed since the purchase, email us.
+        </li>
+        <li>
+          <strong>App Store</strong>: go to{" "}
           <a
             href="https://reportaproblem.apple.com"
             target="_blank"
@@ -112,31 +121,50 @@ export default function SupportPageEn() {
           → sign in with your Apple account → select the purchase → request a
           refund
         </li>
-        <li>
-          Device: Settings → your name → Media &amp; Purchases → Purchase
-          History
-        </li>
       </ul>
       <p>
         If you paid but did not properly receive your results due to a failure
-        on our side, email us and we will re-process or help with a refund. For
-        details, see the <Link href="/en/terms">Terms of Service</Link>.
+        on our side, email us and we will help with a refund. For details, see the <Link href="/en/terms">Terms of Service</Link>.
       </p>
+
+      <h3>I want to cancel my subscription</h3>
+      <p>Deleting the app does not cancel a subscription.</p>
+      <ul>
+        <li>
+          <strong>Google Play</strong>: go to{" "}
+          <a
+            href="https://play.google.com/store/account/subscriptions"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            play.google.com/store/account/subscriptions
+          </a>{" "}
+          → select the subscription → Cancel subscription
+        </li>
+        <li>
+          <strong>App Store</strong>: Settings → your name → Subscriptions →
+          select the subscription → Cancel Subscription
+        </li>
+      </ul>
 
       <h3>My purchase isn&apos;t showing up</h3>
       <ul>
-        <li>Check your network connection and restart the app.</li>
         <li>
-          If it still doesn&apos;t appear, email us with your payment receipt
-          (the email from Apple) and we will resolve it quickly.
+          If you paid on Google Play less than 48 hours ago, request a refund
+          right away as described under &quot;I want a refund&quot; above.
+        </li>
+        <li>
+          If more than 48 hours have passed or the refund did not go through,
+          email us with your payment receipt (the email from Apple or Google
+          Play).
         </li>
       </ul>
 
       <h3>I want to delete my account</h3>
       <p>
-        You can delete your account directly in the app settings or request
-        deletion by email. For the detailed procedure and the list of data that
-        gets deleted, see the{" "}
+        Please request deletion by email. While the app can connect to our
+        server, you can also delete your account in the app settings. For the
+        detailed procedure and the list of data that gets deleted, see the{" "}
         <Link href="/en/account-deletion">Account Deletion Guide</Link>.
       </p>
 
