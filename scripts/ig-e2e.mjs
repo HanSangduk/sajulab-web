@@ -1,6 +1,6 @@
-// P301 — 웹훅과 아침 작업을 가짜 인스타 서버에 물려 본다. 진짜 인스타는 부르지 않는다.
-//   npm run build && node scripts/ig-e2e.mjs          (40초쯤)
-//   npm run build && SLOW=1 node scripts/ig-e2e.mjs   (늦은 답·멈춘 답까지, 2분쯤)
+// P301~P303 — 웹훅과 아침 작업을 가짜 인스타 서버에 물려 본다. 진짜 인스타는 부르지 않는다.
+//   npm run build && node scripts/ig-e2e.mjs          (1분쯤)
+//   npm run build && SLOW=1 node scripts/ig-e2e.mjs   (늦은 답·멈춘 답까지, 3분쯤)
 import http from "node:http";
 import { spawn } from "node:child_process";
 import { createHmac } from "node:crypto";
@@ -36,7 +36,9 @@ const fake = http.createServer((q, s) => {
     if (mode.hang?.some((x) => p.endsWith(x))) return;
     if (mode.expired) return out(400, { error: { code: 190, error_subcode: 463, message: "expired" } });
     if (p === "me/conversations") {
+      if (mode.slow1 && calls.filter((x) => x.p === p).length === 1) await nap(200); // 먼저 물은 것에 늦게 답한다
       if (mode.threadsFail || u.searchParams.get("fields") !== "messages" || u.searchParams.get("platform") !== "instagram") return out(400, { error: { code: 100 } });
+      if (mode.empty) return out(200, { data: [] }); // 권한이 모자라면 늘 빈 목록이 온다는 신고가 있다
       const all = threads[u.searchParams.get("user_id")]?.slice(0, mode.late1 ? -1 : undefined) ?? []; // late1 = 방금 온 말이 목록에 아직 없다
       const data = all.map((id) => ({ id, created_time: "0" })).reverse();
       return out(200, { data: data.length ? [{ id: "t", messages: { data } }] : [] });
@@ -118,7 +120,11 @@ const post = async (evs, { key, sig, url = H, raw } = {}) => {
   const s = raw ?? JSON.stringify({ object: "instagram", entry: [{ id: "178414", time: Date.now(), messaging: evs }] });
   calls = [];
   tries = 0;
-  for (const e of evs ?? []) if (!e.message?.is_echo) (threads[e.sender.id] ??= []).push((e.message ?? e.postback ?? e.read).mid);
+  for (const e of evs ?? []) {
+    const mid = (e.message ?? e.postback ?? e.read).mid, list = (threads[e.sender.id] ??= []);
+    if (e.message?.is_deleted) threads[e.sender.id] = list.filter((x) => x !== mid); // 취소한 말은 목록에서 사라진다
+    else if (!e.message?.is_echo && !list.includes(mid)) list.push(mid);
+  }
   const t0 = Date.now();
   const r = await fetch(url, {
     method: "POST",
@@ -166,7 +172,8 @@ t(
   JSON.stringify(pl),
 );
 t("버튼이 여는 페이지가 실제로 있음", (await (await fetch(B + "/today/46?me")).text()).includes("하얀 개"));
-t("두 사람 생일이면 궁합", (await post([msg("19960314 19950822")])) === 200 && sent().join(" | ") === "하얀 개와 푸른 닭의 궁합 88점 | [하얀 개 보기·푸른 닭 보기]", sent().join(" | "));
+const PAIR = "하얀 개와 푸른 닭의 궁합 88점 | [궁합 결과 보내기·하얀 개 보기·푸른 닭 보기]";
+t("두 사람 생일이면 궁합", (await post([msg("19960314 19950822")])) === 200 && sent().join(" | ") === PAIR, sent().join(" | "));
 t("같은 알림 두 번이면 한 번만", (await post([one])) === 200 && !calls.length);
 await post(Array.from({ length: 990 }, () => msg("환불")));
 t("그사이 990통이 더 와도 같은 알림에는 또 답하지 않음", (await post([one])) === 200 && !calls.length, sent().join(" | "));
@@ -188,6 +195,7 @@ t(
     /^\[/.test(sent()[1]),
   sent().join(" | "),
 );
+t("같은 버튼 알림이 두 번 와도 한 번만", (await post([ev({ postback: { mid: "b1", payload: "TODAY:46" } })])) === 200 && !calls.length, sent().join(" | "));
 t("2027년 버튼", (await post([ev({ postback: { mid: "b2", payload: "YEAR:46" } })])) === 200 && sent()[0] === "하얀 개의 2027년 연애운", sent().join(" | "));
 t("궁합 메뉴", (await post([ev({ postback: { mid: "b3", payload: "PAIR" } })])) === 200 && /^두 사람 생일을/.test(sent()[0]), sent().join(" | "));
 t("스토리 답장", (await post([msg("960314", { reply_to: { story: { id: "s", url: "u" } } })])) === 200 && calls.length === 3);
@@ -215,10 +223,18 @@ same("버튼을 누르면 받은 적 있는 안내라도 다시 간다", await t
 // 사람이 답할 말 뒤에는 무엇이 와도 조용하다. 답장이 나가면 그 말까지 «읽음»이 된다
 for (const [i, x] of ["환불해 주세요", "남자친구가 때려요", "협업 제안드립니다", "죽고 싶어요", "가".repeat(201)].entries()) same(`사람이 답할 말과 그다음 말: ${x.slice(0, 9)}`, await talk("H" + i, x, "저기요?", "확인 부탁드려요"), " →  → ");
 same("한꺼번에 와도 마찬가지", await talk("H8", ["남자친구가 때려요", "어떻게 해야 해요"]), "");
+same("인사 바로 뒤에 와도 안내로 덮지 않는다", await talk("H9", ["안녕하세요", "남자친구가 때려요"]), "");
 same("첫 마디가 릴스 공유여도 안내는 한 번", await talk("N10", pic("p2"), "저도 봐 주세요"), `${GUIDE} → `);
 same("한꺼번에 와도 한 번", await talk("N11", [pic("p4"), "이거 보고 왔어요"]), GUIDE);
-same("«사람에게 물어보기» 뒤의 말도", await talk("N6", { postback: { mid: "b9", payload: "HUMAN" } }, "예약했는데 늦어요"), "궁금한 것을 편하게 적어 주세요. 사람이 읽고 답할게요. → ");
-t("인사와 생일이 함께 오면 안내 한 번, 풀이 세 통", (await talk("N3", ["안녕하세요", "19960314"])).split(" | ").sort().join().startsWith("[오늘 연애운 보기") && sent().length === 4 && sent().filter((x) => x === GUIDE).length === 1, sent().join(" | "));
+same("«사람에게 물어보기» 뒤의 말도", await talk("N6", { postback: { mid: "b9", payload: "HUMAN" } }, "예약했는데 늦어요"), "궁금한 것을 생일은 빼고 편하게 적어 주세요. 사람이 읽고 답할게요. → ");
+// 둘째 말에 «생일을 보내 주세요»가 먼저 나가도, 자동 답인 것과 저장하지 않는 것을 적은 첫 안내는 간다
+mode = { slow1: 1 };
+t("둘째 말의 답이 먼저 나가도 첫 안내는 간다", (await talk("N14", ["안녕하세요", "사주 봐 주세요"]), await nap(300), sent("N14").join(" | ") === `${HOW} | ${GUIDE}`), sent("N14").join(" | "));
+mode = {};
+// 첫 마디인지 묻는 사이에 풀이가 나갔으면 «생일을 보내 주세요»는 군말이다
+for (const [i, x] of ["안녕하세요", "사주 봐 주세요"].entries())
+  t(`«${x}»와 생일이 함께 오면 풀이만 세 통`, /^하얀 개의 날에 태어났어요\. \| .* \| \[/.test(await talk("N3" + i, [x, "19960314"])) && sent().length === 3 && ask() === 1, sent().join(" | "));
+same("글도 사진도 아닌 알림이 겹쳐도 첫 안내는 간다", await talk("N15", ["반가워용", { message: { mid: "u1", is_unsupported: true } }]), GUIDE);
 t("생일 뒤에 이어진 말에는 안내가 없다", (await talk("N4", ["19960314", "여자예요"])).split(" | ").length === 3, sent().join(" | "));
 threads.N5 = ["old"];
 mode = { late1: 1 };
@@ -228,6 +244,14 @@ t("그때는 기록이 남는다", /IG_DM 대화 목록에 이 말이 없음/.te
 log = "";
 same("목록에 아직 아무 말도 없으면 첫 마디", await talk("N7", "안녕하세요"), GUIDE);
 t("그때도 기록이 남는다", /IG_DM 대화 목록에 이 말이 없음/.test(log), log);
+// 잇달아 보낸 두 마디의 알림이 거꾸로 와도 첫 말에 안내가 간다
+const [m1, m2] = ["안녕하세요", "릴스 보고 왔어요"].map((x) => msg(x, {}, "N13").message);
+threads.N13 = [m1.mid, m2.mid];
+same("알림이 거꾸로 와도 안내 한 번", await talk("N13", { message: m2 }, { message: m1 }, "신기하네요"), ` → ${GUIDE} → `);
+mode = { empty: 1 };
+same("목록이 늘 비어 있어도 안내는 한 번", await talk("E1", "안녕하세요", "신기하네요", "저기요?"), `${GUIDE} →  → `);
+same("사람이 답할 말 뒤에도 조용하다", await talk("E2", "환불해 주세요", "저기요?"), " → ");
+same("사람이 먼저 말을 건 대화에도 끼어들지 않는다", (await post([ev({ sender: { id: "178414" }, recipient: { id: "E3" }, message: { mid: "e3", text: "안녕하세요", is_echo: true } })]), await talk("E3", "네 안녕하세요")), "");
 mode = { threadsFail: 1 };
 log = "";
 same("대화를 못 물어보면 조용히 기록만", await talk("N8", "안녕하세요"), "");
@@ -239,6 +263,51 @@ await post([msg("오늘의 운세", {}, "N9")]);
 await nap(2200);
 mode = {};
 same("못 보낸 안내는 다시 청하면 간다", await talk("N9", "오늘의 운세"), HOW);
+// ③-3 생일을 보낸 사람이 생일을 하나 더 보낸다. 앞 생일의 번호(46)만 서버가 잠깐 기억했다가 궁합 버튼을 붙인다
+const ONE = /^푸른 닭의 날에 태어났어요\. \| 푸른 닭의 오늘 연애운 \d\d점 \| \[오늘 연애운 보기·2027년 연애운 보기·자세히 보기\]/.source;
+const SOLO = new RegExp(ONE + "$"), NEXT = new RegExp(ONE + " \\| \\[하얀 개와 궁합 보기\\]$");
+const next = (n, got) => t(n, NEXT.test(got), got);
+await talk("P1", "19960314");
+await post([ev({ sender: { id: "178414" }, recipient: { id: "P1" }, message: { mid: "e1", text: "하얀 개의 날에…", is_echo: true } })]); // 내가 보낸 답도 알림으로 돌아온다
+next("이어 온 생일에는 그 사람 풀이와 궁합 버튼", await talk("P1", "남친 950822"));
+t("그때 인스타에 따로 묻지 않는다", !ask() && calls.length === 4, calls.map((x) => x.p).join());
+const press = calls[3].body.message.attachment.payload.buttons[0].payload;
+same("그 버튼을 누르면 궁합", await talk("P1", { postback: { mid: "b21", payload: press } }), PAIR);
+same("기억이 사라진 뒤에 눌러도", await talk("P6", { postback: { mid: "b22", payload: press } }), PAIR);
+next("그 뒤에 온 생일에도 궁합 버튼", await talk("P6", "950822"));
+await talk("P2", { postback: { mid: "b20", payload: "TODAY:46" } });
+next("어제 받은 버튼을 누른 사람도", await talk("P2", "950822"));
+next("또 다른 사람 것도", await talk("P2", "그럼 950822는?"));
+t("남의 생일과 섞이지 않는다", SOLO.test(await talk("P3", "950822")), sent().join(" | "));
+await talk("P7", ["안녕하세요", "19960314"]); // 첫 마디인지 묻는 사이에 생일이 와도 번호를 잃지 않는다
+next("인사와 생일이 함께 와도 기억한다", await talk("P7", "950822"));
+const cancel = (mid = "mid" + n) => ({ message: { mid, is_deleted: true } });
+await talk("P8", "19960314");
+await talk("P8", cancel());
+t("보낸 말을 취소하면 번호를 잊는다", SOLO.test(await talk("P8", "950822")), sent().join(" | "));
+await talk("P9", "19960314");
+await talk("P9", cancel());
+same("그 뒤의 딴 말에 안내가 끼어들지 않는다", await talk("P9", "신기하네요"), "");
+await talk("P12", "결제 어디서 해요");
+await talk("P12", cancel());
+same("처음 한 말을 취소하고 인사하면 안내가 간다", await talk("P12", "안녕하세요"), GUIDE);
+same("취소 알림이 먼저 오면 뒤에 온 그 말에 답하지 않는다", await talk("P13", cancel("mid" + (n + 1)), "19960314"), " → ");
+t("그 번호도 기억하지 않는다", SOLO.test(await talk("P13", "950822")), sent().join(" | "));
+await talk("P11", "19960314", "신기하네요");
+next("생일 뒤에 딴 말을 해도 번호를 잊지 않는다", await talk("P11", "950822"));
+await talk("P14", "19960314", "950822 20100314");
+t("만 19세 미만이라 막은 뒤에는 궁합을 먼저 권하지 않는다", SOLO.test(await talk("P14", "950822")), sent().join(" | "));
+// 기억한 번호는 궁합 버튼에만 쓴다. 누구 것인지 모르니 «오늘 제 연애운»에 그 번호로 답하지 않는다
+await talk("P10", "남친 950822");
+same("남의 생일을 먼저 본 사람이 제 운세를 청하면 생일을 묻는다", await talk("P10", "오늘 제 연애운 보고싶어요"), HOW);
+await talk("P4", "19960314");
+await talk("P5", "19960314");
+const crowd = (n) => post(Array.from({ length: n }, (_, i) => msg("환불", {}, `Z${n}-${i}`)));
+await crowd(600);
+await talk("P5", "19960314");
+await crowd(601);
+t("오래 조용한 사람부터 잊는다", SOLO.test(await talk("P4", "950822")), sent().join(" | "));
+next("요즘 말한 사람은 기억한다", await talk("P5", "950822"));
 t("소개팅은 준비 중", (await post([msg("소개팅")])) === 200 && /아직 준비/.test(calls[0]?.body.message.text));
 // ④ 여럿이 한꺼번에, 하나는 실패
 log = "";

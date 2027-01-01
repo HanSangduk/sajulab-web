@@ -106,7 +106,11 @@ export function TodayCard({ n }: { n: number }) {
     const tick = () => document.visibilityState === "visible" && setNow(Date.now());
     tick();
     document.addEventListener("visibilitychange", tick); // 어제 열어 둔 창으로 돌아와도 오늘 것이 보이게
-    return () => document.removeEventListener("visibilitychange", tick);
+    const timer = setInterval(tick, 60_000); // 켜 둔 채 자정이나 시간대가 바뀔 때
+    return () => {
+      document.removeEventListener("visibilitychange", tick);
+      clearInterval(timer);
+    };
   }, []);
   const height = HANDLE ? "min-h-[24.5rem]" : "min-h-[19rem]"; // 계산하기 전에도 자리를 잡아 두어 아래 글이 밀리지 않는다
   if (now === null) return <div className={height} />;

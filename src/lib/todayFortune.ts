@@ -198,14 +198,14 @@ const GODS: [number, string, [string, string, string]][] = [
 const CALM = [
   "잔잔하게 흘러가는 날이라 무리해서 만들지 않아도 돼요.",
   "큰 파도는 없어요. 평소처럼 대하면 충분해요.",
-  "오늘 건넨 말이 며칠 뒤에 돌아와요. 가볍게 인사만 남겨 두세요.",
+  "서두르지 않아도 되는 날이에요. 마음이 편한 만큼만 다가가 보세요.",
 ];
 
 /** 두 지지(띠 자리)의 관계 → [점수, 말]. 육합 12 · 삼합 8 · 같음 4 · 없음 0 · 원진 -8 · 충 -14 */
 export function tie(a: number, b: number): [number, string] {
   const [x, y] = a < b ? [a, b] : [b, a];
   if (x === y) return [4, "오늘은 내 기운이 두 배예요. 하고 싶은 대로 해 보세요."];
-  if ((x + y) % 12 === 1) return [12, "서로 끌어당기는 기운이 있어요. 망설이던 연락이 있다면 오늘이에요."]; // 육합
+  if ((x + y) % 12 === 1) return [12, "서로 끌어당기는 기운이 있어요. 망설이던 연락이 있다면 먼저 해 보세요."]; // 육합
   if ((y - x) % 4 === 0) return [8, "마음이 쉽게 맞아요. 같이 할 일을 하나 정해 보세요."]; // 삼합
   if (y - x === 6) return [-14, "말끝이 부딪히기 쉬우니 한 박자 쉬고 답하세요."]; // 충
   if (y - x === (x % 2 ? 5 : 7)) return [-8, "괜히 서운해지기 쉬워요. 서운하면 이유부터 짧게 말하세요."]; // 원진
@@ -234,12 +234,10 @@ export function fortune(pillar: number, now: number): Fortune {
   const [base, title, says] = GODS[god];
   const [bonus, word] = tie(d, t % 12);
   const round = Math.floor(day / 10); // 같은 십신은 열흘마다 온다 → 그때마다 다음 말
-  // 연락하기 좋은 시간: 나와 오늘 둘 다에게 잘 맞는 시간대(같으면 늦은 쪽)
-  let best = 0;
-  HOURS.forEach((_, i) => {
-    const fit = (k: number) => tie(d, k + 4)[0] + tie(t % 12, k + 4)[0];
-    if (fit(i) >= fit(best)) best = i;
-  });
+  // 연락하기 좋은 시간: 오늘 남은 시간대 가운데 나와 오늘에 함께 맞는 때(같으면 늦은 쪽). 남은 때가 다 안 맞으면 내일 것을 말한다
+  const fit = (k: number) => tie(d, k + 4)[0] + tie(t % 12, k + 4)[0];
+  let [best, top] = [-1, 0];
+  for (let i = Math.max(0, Math.floor((((now + 9 * 36e5) % DAY) / 36e5 - 7) / 2)); i < 8; i++) if (fit(i) >= top) [best, top] = [i, fit(i)];
   return {
     me: nickname(pillar),
     meDay: pillarName(pillar),
@@ -247,7 +245,7 @@ export function fortune(pillar: number, now: number): Fortune {
     score: Math.min(98, base + bonus),
     title,
     lines: [says[round % 3], word || CALM[day % 3]],
-    hour: HOURS[best],
+    hour: HOURS[best] ?? `내일 ${fortune(pillar, (day + 1) * DAY - 9 * 36e5).hour}`,
   };
 }
 

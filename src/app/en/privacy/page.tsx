@@ -8,7 +8,7 @@ export default function PrivacyPageEn() {
   return (
     <LegalLayout
       title="Privacy Policy"
-      updatedAt="January 1, 2027"
+      updatedAt="January 2, 2027"
       lang="en"
       altHref="/privacy"
     >
@@ -110,12 +110,12 @@ export default function PrivacyPageEn() {
             <td>Optional</td>
             <td>
               Content sent by Instagram DM (such as date of birth),
-              Instagram-scoped user ID
+              Instagram-scoped user ID and message IDs
             </td>
             <td>
               Automatic reply with a Saju reading, love fortune and
-              compatibility, and answering inquiries (not stored on the
-              automatic reply server)
+              compatibility, and answering inquiries (not written to any
+              storage)
             </td>
           </tr>
           <tr>
@@ -223,13 +223,30 @@ export default function PrivacyPageEn() {
             </td>
           </tr>
           <tr>
-            <td>Content sent by Instagram DM, Instagram-scoped user ID</td>
-            <td>Discarded as soon as it is processed (not stored)</td>
             <td>
-              The conversation itself remains in the Instagram inbox; users can
-              unsend a message or delete the chat. A date of birth entered on
-              the web page (/today) is calculated only in the user&apos;s
-              browser and is not transmitted
+              Content sent by Instagram DM, Instagram-scoped user ID and message
+              IDs
+            </td>
+            <td>
+              Message content is discarded as soon as it is processed. The user
+              ID, the IDs of received messages, the animal number calculated
+              from the date of birth (one of 60) and whether that date of birth
+              is under 19 stay only in server memory and disappear when the
+              server restarts (not written to any storage)
+            </td>
+            <td>
+              The user ID and message IDs are used to send replies and to avoid
+              repeating the same reply, and the animal number and age mark to
+              offer compatibility with a date of birth sent afterwards and to
+              link to the web page. The number and the mark are also
+              carried in the buttons and links of the replies, which remain in
+              the inbox. The conversation itself remains in the Instagram inbox;
+              users can unsend a message or delete the chat. A date of birth
+              entered on the web page (/today) is calculated only in the
+              user&apos;s browser and is not transmitted. Only the animal number
+              and the age mark stay in that browser; they are removed by tapping
+              &quot;다른 생일로 보기&quot; (see another birthday) or by clearing
+              the browser&apos;s site data
             </td>
           </tr>
           <tr>
@@ -318,7 +335,7 @@ export default function PrivacyPageEn() {
             </td>
             <td>
               Content sent by Instagram DM (such as date of birth),
-              Instagram-scoped user ID
+              Instagram-scoped user ID and message IDs
             </td>
           </tr>
           <tr>
@@ -340,7 +357,11 @@ export default function PrivacyPageEn() {
               Duration of service use (payment records: 5 years under the
               E-Commerce Act of Korea)
             </td>
-            <td>Not stored</td>
+            <td>
+              Message content is discarded as soon as it is processed. The user
+              ID, message IDs, animal number and age mark are kept at most until the server
+              restarts (not written to any storage)
+            </td>
           </tr>
         </tbody>
       </table>
@@ -376,9 +397,9 @@ export default function PrivacyPageEn() {
         <li>Request deletion of their entire analysis history</li>
       </ol>
       <p>
-        These rights may be exercised via the in-app settings menu or by
-        emailing richramsang@gmail.com, and the Developer will take action
-        without delay.
+        These rights may be exercised by emailing richramsang@gmail.com, and
+        the Developer will take action without delay. While the app can connect
+        to our server, they may also be exercised via the in-app settings menu.
       </p>
 
       <h2>Article 10 (Security Measures)</h2>
@@ -419,9 +440,9 @@ export default function PrivacyPageEn() {
       <h2>Article 12 (Changes to This Privacy Policy)</h2>
       <p>
         This Privacy Policy was enacted on May 18, 2026 and last amended on
-        January 1, 2027; the amended version applies from the amendment
-        date. Any
-        changes will be announced in the app and on this page.
+        January 2, 2027; the amended version applies from the amendment date.
+        Any changes will be announced on this page and, while the app can
+        connect to our server, in the app.
       </p>
       <ul>
         <li>May 18, 2026 — Enacted</li>
@@ -441,6 +462,13 @@ export default function PrivacyPageEn() {
           January 1, 2027 — Amended (stated the Saju reading and compatibility
           among the purposes of automatic Instagram DM replies; collected items
           unchanged)
+        </li>
+        <li>
+          January 2, 2027 — Amended (automatic Instagram DM replies: the user
+          ID, message IDs, the animal number and whether that date of birth is under 19 stay
+          briefly in server memory so that compatibility with a date of birth
+          sent afterwards can be offered and the same guide is not repeated;
+          added what the web page keeps in the browser)
         </li>
       </ul>
     </LegalLayout>
