@@ -1,6 +1,7 @@
 // P-web — 연애 오행 인스타 스토리 카드 (1080×1920) next/og PNG. 유형별 정적 → 강캐시.
 // 텍스트 전부 정적이라 glyph 서브셋 안전. /love share-image 패턴 차용.
 import { ImageResponse } from "next/og";
+import { HOST } from "@/lib/constants";
 import { OHANG, isElement } from "@/lib/ohang";
 import { loadNotoKR } from "@/lib/ogFont";
 
@@ -18,8 +19,8 @@ export async function GET(
   const T = OHANG[type];
 
   const glyphs =
-    "두근사주 연애 오행 판독 카톡에서 이런 사람 설렘 발화점 잘 맞는 결 조심할 너는 어느 결이야 답장 5개면 나옴 나는 % · — ?0123456789 sajulab.ai/ohang byDecova " +
-    `${T.hanja}${T.name}${T.def}${T.habits.join("")}${OHANG[T.good].hanja}${OHANG[T.good].name}${OHANG[T.warn].hanja}${OHANG[T.warn].name}`;
+    "두근사주 연애 오행 판독 카톡에서 이런 사람 설렘 발화점 잘 맞는 결 조심할 너는 어느 결이야 답장 5개면 나옴 나는 % · — ?0123456789 /ohang byDecova " +
+    `${HOST}${T.hanja}${T.name}${T.def}${T.habits.join("")}${OHANG[T.good].hanja}${OHANG[T.good].name}${OHANG[T.warn].hanja}${OHANG[T.warn].name}`;
   const [bold, regular] = await Promise.all([loadNotoKR(glyphs, 800), loadNotoKR(glyphs, 400)]);
   if (!bold && !regular) return fallback();
   const fonts = [
@@ -140,7 +141,7 @@ export async function GET(
                 너는 어느 결이야?
               </span>
               <span style={{ fontSize: 32, color: goldSoft, marginTop: 16 }}>
-                답장 5개면 나옴 · sajulab.ai/ohang
+                {`답장 5개면 나옴 · ${HOST}/ohang`}
               </span>
             </div>
           </div>
@@ -163,11 +164,11 @@ function fallback() {
           justifyContent: "center",
           background: "linear-gradient(165deg, #241428 0%, #0A0812 100%)",
           color: "#F0D49A",
-          fontSize: 64,
+          fontSize: 44,
           fontWeight: 700,
         }}
       >
-        Dugeun Saju · sajulab.ai/ohang
+        {`Dugeun Saju · ${HOST}/ohang`}
       </div>
     ),
     { width: W, height: H, headers: { "Cache-Control": CACHE } },

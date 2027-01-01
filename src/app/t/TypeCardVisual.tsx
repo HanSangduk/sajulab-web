@@ -6,6 +6,7 @@ import {
   type SajuTypeResponse,
   type TypeCore,
 } from "@/lib/sajuType";
+import { HOST } from "@/lib/constants";
 
 interface Props {
   core: TypeCore;
@@ -150,7 +151,7 @@ export default function TypeCardVisual({ core, data }: Props) {
             </span>
             <div className="text-left leading-none">
               <div className="text-[11px] font-semibold text-[#F5F0E8]">사주랩</div>
-              <div className="text-[8px] text-[#A8A090]">sajulab.ai</div>
+              <div className="text-[8px] text-[#A8A090]">{HOST}</div>
             </div>
           </div>
         </div>

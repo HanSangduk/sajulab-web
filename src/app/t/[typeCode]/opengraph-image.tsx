@@ -4,6 +4,7 @@
 import { ImageResponse } from "next/og";
 import { deriveCore } from "@/lib/sajuType";
 import { loadNotoKR } from "@/lib/ogFont";
+import { HOST } from "@/lib/constants";
 
 export const runtime = "nodejs";
 export const alt = "사주랩 — 내 사주 타입";
@@ -29,7 +30,7 @@ export default async function Image({
   const accent = core.element.color;
   // satori 서브셋 = 실제 렌더되는 모든 글자(괄호 포함). 누락 시 tofu → 빠짐없이.
   const glyphs =
-    `사주랩 내 사주 타입 太極 壬 잘 맞는 결 조심할 결 기운 띠 60타입 중 하나 ( ) · sajulab.ai ` +
+    `사주랩 내 사주 타입 太極 壬 잘 맞는 결 조심할 결 기운 띠 60타입 중 하나 ( ) · ${HOST} ` +
     `${code}${core.typeHanja}${core.element.label}${core.element.hanja}${core.zodiac.animal}` +
     `${core.best.label}${core.best.hanja}${core.worst.label}${core.worst.hanja}` +
     `목화토금수木火土金水`;
@@ -98,7 +99,7 @@ export default async function Image({
             <Match label="잘 맞는 결" hanja={core.best.hanja} sub={`${core.best.label} 기운`} color={core.best.color} />
             <Match label="조심할 결" hanja={core.worst.hanja} sub={`${core.worst.label} 기운`} color={core.worst.color} />
           </div>
-          <span style={{ fontSize: 26, color: "#A8A090" }}>sajulab.ai</span>
+          <span style={{ fontSize: 26, color: "#A8A090" }}>{HOST}</span>
         </div>
       </div>
     ),
@@ -146,7 +147,7 @@ function latinFallback() {
           letterSpacing: 2,
         }}
       >
-        sajulab.ai
+        {HOST}
       </div>
     ),
     { ...size },

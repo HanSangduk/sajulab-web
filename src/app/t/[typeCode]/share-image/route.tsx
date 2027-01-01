@@ -5,6 +5,7 @@ import { ImageResponse } from "next/og";
 import { deriveCore } from "@/lib/sajuType";
 import { fetchByCode } from "@/lib/sajuTypeApi";
 import { loadNotoKR } from "@/lib/ogFont";
+import { HOST } from "@/lib/constants";
 
 export const runtime = "nodejs";
 const W = 1080;
@@ -35,7 +36,7 @@ export async function GET(
   const accent = core.element.color;
   // satori 서브셋 = 실제 렌더되는 모든 글자. 누락 시 tofu → 빠짐없이 포함.
   const glyphs =
-    `사주랩 내 사주 타입 太極 壬 잘 맞는 결 조심할 결 기운 띠 60타입 중 하나 ( ) · , ? sajulab.ai 너의 타입은 에서 확인 ` +
+    `사주랩 내 사주 타입 太極 壬 잘 맞는 결 조심할 결 기운 띠 60타입 중 하나 ( ) · , ? ${HOST} 너의 타입은 에서 확인 ` +
     `${code}${core.typeHanja}${core.element.label}${core.element.hanja}${core.zodiac.animal}${core.zodiac.ji}` +
     `${core.best.label}${core.best.hanja}${core.worst.label}${core.worst.hanja}` +
     `${nickname}${traits.join("")}목화토금수木火土金水`;
@@ -208,7 +209,7 @@ export async function GET(
           }}
         >
           <span style={{ fontSize: 36, fontWeight: 800, color: "#F5F0E8" }}>사주랩</span>
-          <span style={{ fontSize: 34, color: `${accent}d9` }}>너의 타입은? · sajulab.ai</span>
+          <span style={{ fontSize: 34, color: `${accent}d9` }}>{`너의 타입은? · ${HOST}`}</span>
         </div>
       </div>
     ),
@@ -254,12 +255,12 @@ function latinFallback() {
           justifyContent: "center",
           background: "linear-gradient(160deg, #16162A 0%, #0E0E18 100%)",
           color: "#F5F0E8",
-          fontSize: 96,
+          fontSize: 72,
           fontWeight: 800,
           letterSpacing: 2,
         }}
       >
-        sajulab.ai
+        {HOST}
       </div>
     ),
     { width: W, height: H, headers: { "Cache-Control": CACHE } },

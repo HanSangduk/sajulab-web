@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import DugeunDemo from "./DugeunDemo";
-import TypeFlow from "./t/TypeFlow";
+import { MyBirth } from "./today/client";
 import { DECOVA_APPSTORE_URL } from "@/lib/decova";
+import { SITE } from "@/lib/constants";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 
@@ -28,7 +29,7 @@ const jsonLd = {
   description:
     "카톡 대화로 보는 호감도 분석·답장 추천(두근사주)과 AI 사주·관상·궁합 분석 앱",
   installUrl: PLAY_URL,
-  url: "https://sajulab-web.vercel.app",
+  url: SITE,
   offers: { "@type": "Offer", price: "0", priceCurrency: "KRW" },
 };
 
@@ -201,17 +202,17 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ───────── 내 사주 타입 미리보기 (웹에서 바로 체험) ───────── */}
+      {/* ───────── 태어난 날의 동물 (웹에서 바로 체험 → /today) ───────── */}
       <section className="border-b border-[#A8A090]/15 bg-[#161310]">
         <div className="mx-auto max-w-5xl px-6 py-20">
           <div className="mb-10 flex items-center gap-4">
             <Stamp char="命" />
             <div>
               <h2 className="font-serif text-2xl sm:text-3xl">
-                내 사주 타입 미리보기
+                태어난 날의 동물 찾기
               </h2>
               <p className="mt-1 text-sm text-[#B5AB97]">
-                생일만 넣으면 60타입 중 내 타입 · 잘 맞는 결까지, 지금 여기서
+                생일만 넣으면 60가지 중 내 동물과 성격, 2027년 연애운까지
               </p>
             </div>
           </div>
@@ -222,28 +223,25 @@ export default function Home() {
               <ul className="space-y-5 leading-relaxed text-[#B5AB97]">
                 <li>
                   <strong className="text-[#EDE5D4]">생일 하나면 끝</strong> —
-                  양/음력 생년월일만으로 1초 만에 내 오행 타입 카드를 받아요.
+                  양력도 음력도 괜찮아요. 가입도 설치도 없이 바로 나와요.
                 </li>
                 <li>
-                  <strong className="text-[#EDE5D4]">시(時)는 몰라도 OK</strong>{" "}
-                  — 태어난 시각을 알면 사주팔자 ‘시주’까지 더 정밀하게, 몰라도
-                  타입은 그대로 나와요.
+                  <strong className="text-[#EDE5D4]">날마다 새로</strong> —
+                  오늘의 연애운과 연락하기 좋은 시간이 매일 바뀌어요.
                 </li>
                 <li>
-                  <strong className="text-[#EDE5D4]">
-                    잘 맞는 결 · 조심할 결
-                  </strong>{" "}
-                  — 오행 상생상극으로 나와 어울리는 기운을 한눈에.
+                  <strong className="text-[#EDE5D4]">둘이 보는 궁합</strong> —
+                  좋아하는 사람 생일을 넣으면 두 사람 궁합이 나와요.
                 </li>
               </ul>
               <p className="mt-6 border-l-2 border-[#D9B36A]/60 pl-4 text-sm text-[#B5AB97]/80">
-                더 깊은 풀이(대운·십신·궁합)는 사주랩 앱에서 이어집니다.
+                생일은 이 화면에서만 계산하고 서버로 보내지 않아요.
               </p>
             </div>
 
-            {/* 입력 폼 (TypeFlow, 웜톤 ember 테마) */}
+            {/* 생일 입력 */}
             <div className="order-1 mx-auto w-full max-w-md rounded-2xl border border-[#A8A090]/20 bg-[#1B1712] p-6 sm:p-8 md:order-2">
-              <TypeFlow theme="ember" />
+              <MyBirth home />
             </div>
           </div>
         </div>

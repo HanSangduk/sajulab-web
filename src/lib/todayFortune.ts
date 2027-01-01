@@ -1,7 +1,6 @@
-// P301 — 생일 → 오늘의 연애운. 인스타 DM 자동 답장(/api/ig/webhook)과 /today 가 같이 쓴다.
+// P301·P302 — 생일 읽기와 날마다의 연애운. DM 답장(dm.ts)과 /today 화면이 같이 쓴다.
 // AI·서버·저장소 없음. 태어난 날의 일주 번호(0=갑자 … 59=계해)와 오늘 일진만으로 문장을 고른다.
-// 생일은 저장하지 않는다. 버튼에는 일주 번호만 들어가서, 며칠 뒤에 눌러도 그날 운세가 나간다.
-// import 를 두지 않는다 — node --test 가 이 파일을 그대로 읽는다.
+// 생일은 저장하지 않는다. 버튼과 주소에는 일주 번호만 들어가서, 며칠 뒤에 눌러도 그날 운세가 나간다.
 
 const STEMS = "갑을병정무기경신임계";
 const BRANCHES = "자축인묘진사오미신유술해";
@@ -19,42 +18,11 @@ export const pillarName = (p: number) => STEMS[p % 10] + BRANCHES[p % 12];
 /** 을묘일 → «푸른 토끼». 띠가 태어난 해의 동물이라면, 이것은 태어난 날의 동물이다 */
 export const nickname = (p: number) => `${COLORS[(p % 10) >> 1]} ${ANIMALS[p % 12]}`;
 
-const LOOKS = [
-  "첫인상은 싱그럽고 호기심이 많아 보여요.",
-  "첫인상은 밝고 환해요.",
-  "첫인상은 듬직하고 편안해요.",
-  "첫인상은 깔끔하고 조금 도도해요.",
-  "첫인상은 차분하고 속을 알 수 없어요.",
-];
-export const IN_LOVE = [
-  "좋아하면 상대 기분을 누구보다 먼저 알아채요.",
-  "좋아하면 천천히, 대신 오래 가요.",
-  "좋아하면 돌려 말하지 않아요.",
-  "좋아하면 다정한 말 한마디에 약해져요.",
-  "좋아하면 큰 계획부터 세워요.",
-  "좋아하면 조용히 지켜보다 한 번에 다가가요.",
-  "좋아하면 바로 달려가요.",
-  "좋아하면 말보다 챙겨 주는 걸로 티가 나요.",
-  "좋아하면 자꾸 웃기려고 해요.",
-  "좋아하면 사소한 말까지 다 기억해요.",
-  "좋아하면 끝까지 그 사람 편이에요.",
-  "좋아하면 아낌없이 줘요.",
-];
-/** 태어난 날로 본 성격 두 줄 */
-export const trait = (p: number) => `${LOOKS[(p % 10) >> 1]} ${IN_LOVE[p % 12]}`;
-
 // ── 생일 읽기 ─────────────────────────────────────────────
 
 export type Birth =
-  | { ok: true; pillar: number; solar: string }
+  | { ok: true; pillar: number; solar: string; adult: boolean; lunar: boolean; rest: string } // rest = 읽은 날짜를 뺀 나머지 글
   | { ok: false; why: "none" | "unclear" | "young" | "idNumber" };
-
-const DANGI = new Intl.DateTimeFormat("en-u-ca-dangi", {
-  timeZone: "UTC",
-  year: "numeric",
-  month: "numeric",
-  day: "numeric",
-});
 
 /** 양력 날짜 → 날수. 없는 날(2월 30일)이면 null */
 function solarDay(y: number, m: number, d: number): number | null {
@@ -62,42 +30,71 @@ function solarDay(y: number, m: number, d: number): number | null {
   return t.getUTCMonth() === m - 1 && t.getUTCDate() === d ? t.getTime() / DAY : null;
 }
 
-/** 음력 날짜 → 날수. 음력 1월 1일은 양력 1월 20일보다 빠르지 않아서 그날부터 400일 안에 있다. */
+// 1930~2049년의 음력. 한 해가 36진수 다섯 글자 = 윤달 번호(4비트) · 설날이 1월 20일에서 며칠 뒤인지(6비트) · 달마다 30일이면 1(13비트).
+// 만세력(korean_lunar_calendar)에서 뽑았다. 기기 달력(Intl)은 브라우저마다 답이 달라서 쓰지 않는다.
+const LUNAR =
+  "21vom0syio1m3o02x4rp1oz9s12dbk2addv14xuo3iu9j1nf8g0t1kg1m6pi1gyw01s4xs49js41tev41rets45b8i1ngpc3axsn" +
+  "0t39c1nzm83cbjp24yhc24nao4kjlv22oa845cxk1nhls0tzjk1o5ty1ovc012br42aa8k2aagw28afk1ypsz1nlfk3bvs70ufgg" +
+  "1rrio3n14l1550g145b43h99w1lu8w2ww540f1lc0ug4g1s41y24re82493448ims21v2843s2i1m31s0f8lc3dsie12dhs24r9s" +
+  "4m5bp29vhc21vqo1m2pf1m3ps2x4u01rsgw12ddc2b2px14xww10xz43aukk0t1m81m6rk3byua0j6tc49klz1texc1rew045bad" +
+  "1ngr40t3341m88j1nzo03dq610wpnk24o4w4kkg522oc01ngn43azbo0tzlc1o5vk3dq1u12btc2aaae2aaio28ahs1ypv91yu0w" +
+  "0u2n41ov1v1s4803n16j155281qmgg3h9c61luao0q8ds0u3b90uhrk1s43k49i5e2495c4jr8n21v401lvrk386790f8nk0w2j4";
+
+/** 음력 날짜 → 날수. 없는 날이면 null */
 function lunarDay(y: number, m: number, d: number, leap: boolean): number | null {
-  for (let e = Date.UTC(y, 0, 20) / DAY, end = e + 400; e < end; e++) {
-    const p = Object.fromEntries(DANGI.formatToParts(e * DAY).map((x) => [x.type as string, x.value]));
-    // 안드로이드 크롬은 달을 «03»으로, 다른 곳은 «3»으로 준다. 윤달에는 어디서나 뒤에 bis 가 붙는다
-    if (+p.relatedYear === y && +p.day === d && p.month.replace(/^0/, "") === (leap ? `${m}bis` : `${m}`)) return e;
+  const v = parseInt(LUNAR.slice((y - 1930) * 5, (y - 1929) * 5), 36);
+  let day = Date.UTC(y, 0, 20) / DAY + ((v >> 4) & 63);
+  for (let i = 0, month = 1, isLeap = false; month <= 12; i++) {
+    const length = 29 + ((v >> (10 + i)) & 1);
+    if (month === m && isLeap === leap) return d >= 1 && d <= length ? day + d - 1 : null;
+    day += length;
+    isLeap = month === (v & 15) && !isLeap;
+    if (!isLeap) month++;
   }
   return null;
 }
 
-/** 날짜 뒤에 «음력» 말고 이런 말만 있으면 그 날짜가 음력이라는 뜻이다(«19960314 여자 음력이에요 07:30») */
+/** 윤달이라는 말: 윤달 · 윤8월 · 윤팔월 · (윤) · 음력 윤. 이름 속의 윤(채윤 · 윤서)은 아니다 */
+const LEAP = /윤달|\(\s*윤\s*\)|음력?\s*윤(?![가-힣])|(?:^|[^가-힣]|[년력음])윤(?:음력|\s*\d{1,2}\s*월|[일이삼사오육칠팔구십]{0,2}월)/;
+
+/** 날짜 뒤에 «음력» 말고 이런 말만 있으면 그 날짜가 음력이라는 뜻이다(«19960314 여자 음력이에요 시간 모름»). 같은 글이 두 가지로 쪼개지지 않게 고른다 */
 const LUNAR_TAIL =
-  /^(?:음력?|윤달?|여자?|남자?|여성|남성|오전|오후|새벽|아침|저녁|밤|낮|반|[자축인묘진사오미신유술해]시|\d{1,2}[시분살]|\d{1,2}:\d\d|이에요|이예요|예요|이요|요|입니다|이고|생|일|[^가-힣\w])*$/;
+  /^(?:음력?|윤(?:달|\s*\d{1,2}\s*월|[일이삼사오육칠팔구십]{0,2}월)?|여자?|남자?|여성|남성|오전|오후|새벽|아침|저녁|밤|낮|반|[자축인묘진사오미신유술해]시|\d{1,2}[시분살]|(?:태어난\s*)?시[간각]?[은는도]?\s*(?:모름|몰라|모르겠어|모르겠습니다|모릅니다)|이에요|이예요|예요|이요|요|입니다|이고|인데|임|맞아|생|일|올해|연애운|운세|사주|봐|주세요|궁금해|부탁드려|부탁드립니다|안녕하세요|감사합니다|[^가-힣\w])*$/;
+
+/** 날짜 바로 뒤의 «아니고 960315»: 고쳐 적은 것이라 짐작하지 않는다 */
+const FIXED =
+  /^[일생이가은는]*[\s,.]*(?:(?:[일생이가은는]{1,2}|[아앗헉]|이거)\s+)?(?:아(?:니(?:[고라면에예요야다네구아었지죠]|(?=[\s,]*\d))|[닌님녜뇨])|말고|또는|혹은|오타|잘못|정정(?![가-힣])|정정합)/;
 
 export function parseBirth(input: string, now: number): Birth {
-  const t = input
+  const today = new Date(kstDay(now) * DAY);
+  const thisYear = today.getUTCFullYear() - 2000;
+  const raw = input
     .normalize("NFKC")
-    .replace(/[A-Za-z][\w.\-]*\d[\w.\-]*/g, " ") // 아이디(minji980503 · sua.960314)는 생일이 아니다
-    .replace(/(\d)\s*([.\-/·\s])\s*(\d{1,2})\s*\2\s*(\d)/g, "$1.$3.$4") // 96/3/14 → 96.3.14. 기호가 서로 다른 «12/3 7시»는 약속이라 그대로 둔다
-    .trim();
-  if (/(?:^|\D)(?:19|20)?\d\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\D{0,3}[1-8]\d{6}(?!\d)/.test(t)) return { ok: false, why: "idNumber" };
+    .replace(/음녁|(^|[^가-힣])(?:음역(?!대)|평달|구력(?=(?:으로)?\s*\d\d[\d.]))|陰曆?/g, "$1음력")
+    .replace(/[A-Za-z][\w.\-]*\d[\w.\-]*/g, " "); // 아이디(minji980503 · sua.960314)는 생일이 아니다
+  if (/(?:^|\D)(?:19|20)?\d\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\D{0,3}[1-8]\d{6}(?!\d)/.test(raw)) return { ok: false, why: "idNumber" };
 
   // 못 읽었을 때 되묻는 것은 «생일을 적으려던 말»일 때만. «100점이래요»·«2월 14일 모임 되나요»에는 끼어들지 않는다.
-  const digits = t.replace(/\D/g, "").length;
+  const clock = /(^|\D)\d{1,2}:\d\d(?![\d:])/g; // 태어난 시각은 쓰지 않는다
+  const digits = (s: string) => s.replace(/\D/g, "").length;
   const meant =
-    digits >= 3 && digits <= 8 && (/^[\d\s.,\-/년월일생양음력윤달]+$/.test(t) || /\d\s*년?\s*생|생일|생년|태어|양력|음력/.test(t));
+    digits(raw.replace(clock, "$1")) >= 3 && digits(raw) <= 9 && (/^[\d\s.,\-/년월일생양음력윤달]+$/.test(raw) || /\d\s*년?\s*생|생일|생년|태어|양력|음력/.test(raw) || LEAP.test(raw));
   const miss = (why: "unclear" | "young"): Birth => ({ ok: false, why: meant ? why : "none" });
+
+  const t = raw
+    .replace(clock, "$1:") // 남겨 두면 «96 3 14 07:30 95 8 22»의 30 이 상대 생일에 섞인다
+    .replace(new RegExp(`(?:20)?(?:${thisYear - 1}|${thisYear}|${thisYear + 1})년`, "g"), " ") // «2027년 96.3.14»의 2027년은 운세를 볼 해다
+    // 96/3/14 → 96.3.14. 기호가 서로 다른 «12/3 7시»는 약속이라 그대로 둔다
+    .replace(/(^|\D)(\d{4}|\d\d)\s*([.\-/·\s])\s*(0?[1-9]|1[0-2])\s*\3\s*(0?[1-9]|[12]\d|3[01])(?!\d)/g, "$1$2.$4.$5")
+    .trim();
 
   // 뒤읽기(?<!)는 iOS 16.4 아래 인스타 안 브라우저에서 파일째 깨지므로 쓰지 않는다
   const m =
     t.match(/(?:^|\W)((?:19|20)\d\d)(\d\d)(\d\d)(?:\d\d){0,2}(?![\d_]|[A-Za-z]{2})/) ?? // 19960314, 뒤에 시각 07·0730 이 붙어도
     t.match(/(?:^|\W)(\d\d)(\d\d)(\d\d)(?![\d_]|[A-Za-z]{2})/) ?? // 960314
-    t.match(/(?:^|\W)((?:19|20)\d\d|\d\d)\.(\d{1,2})\.(\d{1,2})(?!\d|시|명)/) ?? // 96.3.14
-    // 1996년 3월 14일 · 96년 3/14 · 96년생 3월 14일 · 96 3월 14일 · 1995년 윤8월 3일
+    // 둘 중 글에서 먼저 나오는 것: 96.3.14 | 1996년 3월 14일 · 96년 3/14 · 96년생 3월 14일 · 96 3월 14일 · 1995년 윤8월 3일
     t.match(
-      /(?:^|\W)((?:19|20)\d\d|\d\d)\s*(?:년도?|(?:년생|[.\-/\s])(?=\s*\d{1,2}\s*월))\s*(?:음력\s*)?(?:윤달?\s*)?(\d{1,2})\s*[월.\-/\s]\s*(\d{1,2})(?!\d)/,
+      /(?:^|\W)((?:19|20)\d\d|\d\d)(?:\.(\d{1,2})\.(\d{1,2})(?!\d|시|명|살)|\s*(?:년도?|(?:년생|[.\-/\s])(?=\s*\d{1,2}\s*월))\s*(?:음력\s*)?(?:윤달?\s*)?(0?[1-9]|1[0-2])\s*[월.\-/\s]\s*(\d{1,2})(?!\d))/,
     );
   if (!m) return miss("unclear");
 
@@ -107,30 +104,38 @@ export function parseBirth(input: string, now: number): Birth {
   const after = t.slice(from + m[0].length);
   const lunar =
     /음력|윤/.test(m[0]) ||
-    /(?:음력|\(\s*음\s*\)|윤달)\s*(?:생년월일|생일)?(?:은|는|이|으로)?[\s:,./)-]*(?:[여남]자?[\s,/]+)?(?:윤달?\s*)?$/.test(before) ||
-    (/음력|\(\s*음\s*\)|윤달|[^가-힣]음$/.test(after) && LUNAR_TAIL.test(after));
-  const leap = /윤달|(?:^|[^가-힣]|년|력)윤(?![가-힣])/.test(t);
+    /(?:음력|\(\s*[음윤]\s*\)|윤달)\s*(?:생년월일|생일)?(?:은|이|으로|이[에예]요|이요|인데|입니다)?[\s:,./)\]-]*(?:[여남]자?[\s,/]+)?(?:윤달?\s*)?$/.test(before) ||
+    ((/음력|\(\s*음\s*\)|[^가-힣]음$/.test(after) || LEAP.test(after)) && LUNAR_TAIL.test(after));
+  const leap = LEAP.test(t);
   const rest = `${before} ${after}`;
-  if ((lunar ? /양력|양\s*[/)]|아니|아닌|아님|말고/ : /음력|윤달|(?:^|[^가-힣])음(?![가-힣])/).test(rest)) return { ok: false, why: "unclear" };
+  const odd = lunar
+    ? /양력|양\s*[/)]/.test(rest) || (LEAP.test(after) && !LUNAR_TAIL.test(after)) // «윤달은 몰라요»
+    : leap || /음력|(?:^|[^가-힣])음(?![가-힣])/.test(rest);
+  if (odd || FIXED.test(after)) return { ok: false, why: "unclear" };
 
-  const today = new Date(kstDay(now) * DAY);
-  const [mm, dd] = [+m[2], +m[3]];
-  // 두 자리 해: 만 14세가 될 수 있는 해까지는 2000년대로 읽는다
-  const yy = m[1].length === 4 ? +m[1] : +m[1] <= today.getUTCFullYear() - 14 - 2000 ? 2000 + +m[1] : 1900 + +m[1];
+  const [mm, dd] = [+(m[2] ?? m[4]), +(m[3] ?? m[5])];
+  const yy = +m[1] + (m[1].length === 4 ? 0 : +m[1] <= thisYear ? 2000 : 1900); // 두 자리 해: 올해까지는 2000년대
   if (yy < 1930) return miss("unclear");
 
   const day = lunar ? lunarDay(yy, mm, dd, leap) : solarDay(yy, mm, dd);
   if (day === null || day > kstDay(now)) return miss("unclear");
+  // «950803 윤»: 성일 수도, 윤달일 수도 있다. 그해 그달에 윤달이 있을 때만 묻는다
+  const yun = /(?:^|[^가-힣])윤[^가-힣\w]*$/.test(before) || /^일?[^가-힣\w]*윤(?![가-힣])/.test(after);
+  if (yun && !leap && lunarDay(yy, mm, dd, true) !== null) return { ok: false, why: "unclear" };
 
   const b = new Date(day * DAY);
   const beforeBirthday =
     today.getUTCMonth() * 40 + today.getUTCDate() < b.getUTCMonth() * 40 + b.getUTCDate() ? 1 : 0;
-  if (today.getUTCFullYear() - b.getUTCFullYear() - beforeBirthday < 14) return miss("young");
+  const age = today.getUTCFullYear() - b.getUTCFullYear() - beforeBirthday;
+  if (age < 14) return miss("young");
 
   return {
     ok: true,
     pillar: pillarOfDay(day),
     solar: `${b.getUTCFullYear()}년 ${b.getUTCMonth() + 1}월 ${b.getUTCDate()}일`,
+    adult: age >= 19,
+    lunar,
+    rest,
   };
 }
 
@@ -196,8 +201,8 @@ const CALM = [
   "오늘 건넨 말이 며칠 뒤에 돌아와요. 가볍게 인사만 남겨 두세요.",
 ];
 
-/** 두 지지(띠 자리)의 관계 → [점수, 말]. 관계가 없으면 말은 빈 칸 */
-function tie(a: number, b: number): [number, string] {
+/** 두 지지(띠 자리)의 관계 → [점수, 말]. 육합 12 · 삼합 8 · 같음 4 · 없음 0 · 원진 -8 · 충 -14 */
+export function tie(a: number, b: number): [number, string] {
   const [x, y] = a < b ? [a, b] : [b, a];
   if (x === y) return [4, "오늘은 내 기운이 두 배예요. 하고 싶은 대로 해 보세요."];
   if ((x + y) % 12 === 1) return [12, "서로 끌어당기는 기운이 있어요. 망설이던 연락이 있다면 오늘이에요."]; // 육합
@@ -255,82 +260,5 @@ export function zodiacOf(pillar: number) {
   };
 }
 
-// ── DM 답장 ───────────────────────────────────────────────
-
-export interface Reply {
-  text: string;
-  buttons?: ({ title: string; payload: string } | { title: string; url: string })[];
-}
-
-const ASK = "생일을 8자리로 보내 주세요. 예) 19960314\n음력이면 \"음력 19960314\"처럼 적으면 돼요.";
-export const GUIDE =
-  `안녕하세요, 냥도사예요. 태어난 날의 동물과 오늘의 연애운을 봐 드려요.\n\n${ASK}\n\n` +
-  "생일은 운세를 계산할 때만 쓰고 따로 저장하지 않아요. 지금 답은 자동으로 나가요. 다른 이야기를 적어 주시면 사람이 읽고 답할게요.";
-
-function fortuneReply(pillar: number, now: number, site: string, solar?: string): Reply {
-  const f = fortune(pillar, now);
-  const head = solar
-    ? `${f.me}의 날에 태어났어요. (양력 ${solar}, ${f.meDay}일)\n${trait(pillar)}\n\n오늘 연애운 ${f.score}점`
-    : `${f.me}의 오늘 연애운 ${f.score}점`;
-  return {
-    text:
-      `${head}\n${f.title}\n\n${f.lines.join("\n")}\n연락하기 좋은 시간은 ${f.hour}.\n\n` +
-      (solar
-        ? "내일은 생일을 다시 적지 않아도 돼요. 아래 버튼만 누르세요.\n팔로우해 두면 아침마다 스토리로 알려 드려요."
-        : "내일도 아래 버튼만 누르세요."),
-    buttons: [
-      { title: "오늘 운세 보기", payload: `TODAY:${pillar}` },
-      { title: "친구 운세 봐 주기", url: `${site}/today` },
-    ],
-  };
-}
-
-/** 사람이 답할 일. 생일이 섞여 있어도 자동으로 답하지 않는다. «연애가 안 돼요 960314» 같은 손님은 막지 않는다 */
-const FOR_HUMAN =
-  /https?:|www\.|@|환불|결제|주문|취소|입금|아이디|메일|오류|에러|모임|참석|(?:인증|예약|계좌|전화|송장)\s*번호|(?:앱|어플|로그인|결과|화면|링크|버튼).{0,12}(?:안(?!내|녕)|못|꺼|튕|멈)|01\d[-.\s]?\d{3,4}[-.\s]?\d{4}/;
-
-// 낱말 답장은 «그 말뿐»일 때만 — «두근사주 앱이 안 열려요»·«그만큼 좋았어요»는 사람이 읽는다.
-// 토막이 두 가지로 쪼개지지 않게 고른다(«저도» = 저+도). 겹치면 긴 글에서 정규식이 끝나지 않는다.
-const STOP = /^(?:이제)?(?:그만|중단|수신거부|stop)(?:좀|보내|받을게|할게|할래|해|하세|합니다|주세요|세요|줘|요)*$/i;
-const WANT =
-  /^(?=.*(?:운세|연애운|사주))(?:안녕하세요|안녕|저|제|내|나|오늘|운세|연애운|사주|[의도를을이가은는좀요]|보기|볼래|보고싶|받고싶|받을래|봐|보내|알려|궁금|부탁|신청|어떻게|해|할게|드려|드립니다|합니다|습니다|어|줘|주세요)+$/;
-
-/**
- * 받은 DM 하나에 무엇을 답할지 정한다. null 이면 아무것도 보내지 않는다.
- * 답장이 나가면 인스타가 그 말을 «읽음»으로 바꿔 사람이 놓치기 쉽다. 그래서 알아들은 것에만 답한다.
- */
-export function replyTo(
-  msg: { text?: string; payload?: string },
-  now: number,
-  opt: { site: string; meetUrl?: string },
-): Reply | null {
-  const today = msg.payload?.match(/^TODAY:(\d{1,2})$/);
-  if (today && +today[1] < 60) return fortuneReply(+today[1], now, opt.site);
-  if (msg.payload === "START") return { text: GUIDE };
-  if (msg.payload === "HUMAN") return { text: "궁금한 것을 편하게 적어 주세요. 사람이 읽고 답할게요." };
-  if (msg.payload === "MEET") return meet(opt.meetUrl);
-
-  const text = (msg.text ?? "").trim();
-  if (!text || text.length > 200) return null;
-
-  const b = parseBirth(text, now);
-  if (!b.ok && b.why === "idNumber")
-    return { text: "주민등록번호 뒷자리는 필요 없어요. 보낸 메시지를 길게 눌러 전송을 취소하고, 생일 8자리만 보내 주세요." };
-
-  const only = text.replace(/[^가-힣a-z0-9]/gi, "");
-  if (/^(?:사주)?소개팅(?:이?요|보기)?$/.test(only)) return meet(opt.meetUrl);
-  if (FOR_HUMAN.test(text)) return null;
-
-  if (b.ok) return fortuneReply(b.pillar, now, opt.site, b.solar);
-  if (b.why === "young") return { text: "만 14세부터 볼 수 있어요." };
-  if (b.why === "unclear") return { text: `생일을 알아보지 못했어요. 태어난 해부터 적어 주세요.\n\n${ASK}` };
-
-  if (STOP.test(only)) return { text: "네, 더 보내지 않을게요. 다시 보고 싶을 때 생일을 보내 주세요." };
-  if (WANT.test(only)) return { text: GUIDE };
-  return null;
-}
-
-const meet = (url?: string): Reply =>
-  url
-    ? { text: "사주로 짝을 맞추는 소개팅 안내예요. 만 19세부터 신청할 수 있어요.", buttons: [{ title: "자리 보기", url }] }
-    : { text: "사주 소개팅은 아직 준비하고 있어요. 열리면 스토리에 올릴게요." };
+/** 2027년 1월~12월에 내 날이 그 달과 맺는 점수. 1월=축 · 2월=인 … 12월=자 */
+export const months = (pillar: number) => Array.from({ length: 12 }, (_, i) => tie(pillar % 12, (i + 1) % 12)[0]);

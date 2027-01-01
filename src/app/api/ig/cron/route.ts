@@ -42,18 +42,19 @@ export async function GET(req: Request) {
 
   const dm = step("dm", () => ig(`${me}/subscribed_apps?subscribed_fields=messages,messaging_postbacks`, {}));
 
-  const start = { title: "오늘 연애운 보기", payload: "START" };
+  const start = { title: "내 사주와 오늘 연애운 보기", payload: "START" };
+  const pair = { title: "두 사람 궁합 보기", payload: "PAIR" };
   const meet = process.env.IG_MEET_URL ? [{ title: "사주 소개팅 보기", payload: "MEET" }] : [];
   const menu = step("menu", () =>
     ig(`${me}/messenger_profile`, {
       platform: "instagram",
       ice_breakers: [
-        { call_to_actions: [start, ...meet].map((x) => ({ question: x.title, payload: x.payload })), locale: "default" },
+        { call_to_actions: [start, pair, ...meet].map((x) => ({ question: x.title, payload: x.payload })), locale: "default" },
       ],
       persistent_menu: [
         {
           locale: "default",
-          call_to_actions: [start, ...meet, { title: "사람에게 물어보기", payload: "HUMAN" }].map((x) => ({
+          call_to_actions: [start, pair, ...meet, { title: "사람에게 물어보기", payload: "HUMAN" }].map((x) => ({
             type: "postback",
             ...x,
           })),

@@ -137,13 +137,19 @@ export default async function OhangResultPage({ params }: Props) {
             <br />
             궁합으로 이어보라냥
           </p>
-          <p className="mt-2 text-xs text-[#A99CB8]">
+          <Link
+            href="/today"
+            className="mt-5 block rounded-full bg-[#D9B36A] px-5 py-3.5 text-sm font-semibold text-[#241603] transition-colors hover:bg-[#C5A055]"
+          >
+            생일로 궁합 보기
+          </Link>
+          <p className="mt-6 text-xs text-[#A99CB8]">
             카톡 캡처 한 장이면 호감도·다음 답장까지 — 두근사주
           </p>
-          <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
+          <div className="mt-3 flex flex-col gap-2.5 sm:flex-row">
             <a
               href={DECOVA_APPSTORE_URL}
-              className="flex-1 rounded-full bg-[#D9B36A] px-5 py-3.5 text-sm font-semibold text-[#241603] transition-colors hover:bg-[#C5A055]"
+              className="flex-1 rounded-full border border-[#D9B36A]/50 px-5 py-3.5 text-sm font-semibold text-[#F0D49A] transition-colors hover:border-[#D9B36A]"
             >
               App Store에서 받기
             </a>
