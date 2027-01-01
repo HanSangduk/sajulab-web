@@ -26,6 +26,11 @@ export const metadata: Metadata = {
     images: ["/og-referral-default.png"],
   },
   robots: { index: true, follow: true },
+  // 네이버 서치어드바이저 · 구글 서치콘솔이 주는 확인 코드(비밀 아님). Vercel 에 넣고 다시 배포하면 붙는다
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION,
+    ...(process.env.NAVER_SITE_VERIFICATION && { other: { "naver-site-verification": process.env.NAVER_SITE_VERIFICATION } }),
+  },
 };
 
 export default function RootLayout({
