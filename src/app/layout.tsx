@@ -4,14 +4,14 @@ import { SITE } from "@/lib/constants";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: "사주랩 - 두근사주, 오늘의 운세·궁합·관상",
+  title: "사주랩 - 태어난 날의 동물, 오늘의 연애운·궁합",
   description:
-    "그 사람, 나를 좋아하는 걸까? 카톡 캡처 한 장이면 호감도 분석·답장 추천까지. AI 사주·관상·궁합 올인원, 사주랩.",
+    "그 사람, 나를 좋아하는 걸까? 생일 여덟 자리면 태어난 날의 동물과 오늘의 연애운, 두 사람 궁합까지 무료로 봐요.",
   icons: { icon: "/favicon.ico", apple: "/apple-touch-icon.png" },
   openGraph: {
-    title: "사주랩 - 두근사주, 오늘의 운세·궁합·관상",
+    title: "사주랩 - 태어난 날의 동물, 오늘의 연애운·궁합",
     description:
-      "카톡 한 장이면 냥도사가 답해준다냥 — 호감도 분석·답장 추천·연애 사주. AI 사주·관상·궁합 올인원.",
+      "생일 여덟 자리면 냥도사가 답해준다냥 — 태어난 날의 동물과 오늘의 연애운, 두 사람 궁합까지.",
     url: SITE,
     siteName: "사주랩",
     locale: "ko_KR",
@@ -20,9 +20,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "사주랩 - 두근사주, 오늘의 운세·궁합·관상",
+    title: "사주랩 - 태어난 날의 동물, 오늘의 연애운·궁합",
     description:
-      "카톡 한 장이면 냥도사가 답해준다냥 — 호감도 분석·답장 추천·연애 사주.",
+      "생일 여덟 자리면 냥도사가 답해준다냥 — 태어난 날의 동물과 오늘의 연애운, 두 사람 궁합까지.",
     images: ["/og-referral-default.png"],
   },
   robots: { index: true, follow: true },

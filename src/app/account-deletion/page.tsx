@@ -10,29 +10,12 @@ export default function AccountDeletionPage() {
   return (
     <LegalLayout
       title="회원 탈퇴 안내"
-      updatedAt="2026년 5월 18일"
+      updatedAt="2027년 1월 2일"
       altHref="/en/account-deletion"
     >
-      <h2>1. 앱 내 회원 탈퇴 (권장)</h2>
+      <h2>1. 이메일로 요청 (권장)</h2>
       <p>
-        가장 빠른 방법은 사주랩 앱 안에서 직접 탈퇴하는 것입니다.
-      </p>
-      <ol>
-        <li>사주랩 앱 실행 → 하단 탭 <strong>&quot;내 정보&quot;</strong></li>
-        <li>우측 상단 톱니바퀴(⚙️) → <strong>&quot;설정&quot;</strong></li>
-        <li><strong>&quot;데이터&quot;</strong> 섹션의{" "}
-          <strong>&quot;회원 탈퇴&quot;</strong> 항목 탭
-        </li>
-        <li>안내 다이얼로그에서 <strong>&quot;탈퇴&quot;</strong> 확인</li>
-      </ol>
-      <p>
-        탭한 즉시 디바이스 세션(인증) · FCM 토큰이 무효화되고, 30일 후 모든 데이터가
-        영구 삭제됩니다.
-      </p>
-
-      <h2>2. 이메일로 요청 (대체 경로)</h2>
-      <p>
-        앱을 삭제했거나 앱 내 동선이 불가한 경우 이메일로 요청하실 수 있습니다.
+        가장 확실한 방법입니다. 앱을 지웠거나 앱이 열리지 않아도 됩니다.
       </p>
       <ul>
         <li>
@@ -53,6 +36,24 @@ export default function AccountDeletionPage() {
       <p>
         요청 접수 후 영업일 기준 <strong>7일 이내</strong>로 본인 확인 및 처리
         완료 안내드립니다.
+      </p>
+
+      <h2>2. 앱 안에서 탈퇴</h2>
+      <p>
+        앱이 서버에 연결될 때는 앱 안에서도 탈퇴할 수 있습니다. 연결되지 않으면
+        위의 이메일로 요청해 주세요.
+      </p>
+      <ol>
+        <li>사주랩 앱 실행 → 하단 탭 <strong>&quot;내 정보&quot;</strong></li>
+        <li>우측 상단 톱니바퀴(⚙️) → <strong>&quot;설정&quot;</strong></li>
+        <li><strong>&quot;데이터&quot;</strong> 섹션의{" "}
+          <strong>&quot;회원 탈퇴&quot;</strong> 항목 탭
+        </li>
+        <li>안내 다이얼로그에서 <strong>&quot;탈퇴&quot;</strong> 확인</li>
+      </ol>
+      <p>
+        탭한 즉시 디바이스 세션(인증) · FCM 토큰이 무효화되고, 30일 후 모든 데이터가
+        영구 삭제됩니다.
       </p>
 
       <h2>3. 삭제되는 데이터</h2>
@@ -77,7 +78,8 @@ export default function AccountDeletionPage() {
       <h2>4. 복구 — 30일 grace</h2>
       <p>
         탈퇴 후 <strong>30일 이내</strong>에 같은 기기에서 사주랩 앱을 다시 열면
-        자동으로 데이터가 복구됩니다. 30일이 지나면 완전 영구 삭제됩니다.
+        자동으로 데이터가 복구됩니다. 앱이 열리지 않으면 위의 이메일로 알려
+        주세요. 30일이 지나면 완전 영구 삭제됩니다.
       </p>
 
       <h2>5. 구독은 별도 해지</h2>

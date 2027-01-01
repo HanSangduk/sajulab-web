@@ -4,10 +4,9 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { deriveCore } from "@/lib/sajuType";
 import { fetchByCode } from "@/lib/sajuTypeApi";
-import { SITE, PLAY_URL } from "@/lib/constants";
+import { SITE } from "@/lib/constants";
 import TypeCardVisual from "../TypeCardVisual";
 import ShareBar from "../ShareBar";
-import OpenInAppButton from "./OpenInAppButton";
 
 // mode B(type_code)는 60개 deterministic → 페이지 ISR 캐시(백엔드 호출 흡수).
 export const revalidate = 86400;
@@ -20,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const core = deriveCore(code);
   if (!core) return { title: "사주랩" };
   const title = `${code} — 내 사주 타입 | 사주랩`;
-  const desc = `${core.element.label}(${core.element.hanja}) ${core.zodiac.animal}띠. 잘 맞는 결은 ${core.best.label}, 조심할 결은 ${core.worst.label}. 너는 무슨 타입이야?`;
+  const desc = `${core.element.label}(${core.element.hanja}) ${core.zodiac.animal}띠. 잘 맞는 결은 ${core.best.label}, 조심할 결은 ${core.worst.label}. 너는 무슨 동물의 날에 태어났어?`;
   return {
     title,
     description: desc,
@@ -40,7 +39,7 @@ export default async function TypeLandingPage({ params }: Props) {
 
   const data = await fetchByCode(core.typeCode);
   const shareUrl = `${SITE}/t/${core.typeCode}`;
-  const caption = `나랑 잘 맞는 결은 ${core.best.label}(${core.best.hanja}), 조심할 결은 ${core.worst.label}(${core.worst.hanja}).\n너는 무슨 타입이야? 우리 맞춰보자 → 사주랩`;
+  const caption = `나랑 잘 맞는 결은 ${core.best.label}(${core.best.hanja}), 조심할 결은 ${core.worst.label}(${core.worst.hanja}).\n너는 무슨 동물의 날에 태어났어? → 사주랩`;
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-saju-dark to-gray-900 text-white">
@@ -58,10 +57,10 @@ export default async function TypeLandingPage({ params }: Props) {
         )}
 
         <a
-          href="/t"
+          href="/today"
           className="w-full rounded-2xl bg-saju-primary px-8 py-4 text-center text-lg font-semibold text-white transition-colors hover:bg-purple-600"
         >
-          내 사주 타입은? (생일만 입력)
+          내 생일의 동물은? (생일만 입력)
         </a>
 
         <ShareBar
@@ -72,21 +71,6 @@ export default async function TypeLandingPage({ params }: Props) {
           primaryClass="bg-saju-primary text-white hover:bg-purple-600"
           outlineClass="border-white/20 text-white hover:border-white/40"
         />
-
-        <div className="mt-2 flex flex-col gap-2">
-          <OpenInAppButton
-            code={core.typeCode}
-            className="w-full rounded-2xl border border-white/20 px-8 py-3.5 text-center font-medium text-white transition-colors hover:border-white/40"
-          >
-            앱에서 열기 (대운·십신·궁합까지)
-          </OpenInAppButton>
-          <a
-            href={PLAY_URL}
-            className="text-center text-sm text-gray-400 underline-offset-2 hover:underline"
-          >
-            앱이 없다면 Google Play에서 설치
-          </a>
-        </div>
 
         <p className="mt-4 text-center text-xs text-gray-500">
           타입·기운 풀이는 명리 이론을 바탕으로 한 경향성 안내예요.

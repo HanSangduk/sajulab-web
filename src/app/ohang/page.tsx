@@ -12,6 +12,7 @@ export const metadata: Metadata = {
     title: "카톡 답장으로 보는 내 연애 오행",
     description: "답장 5개 = 내 연애 유형. 30초 무설치 테스트 — 두근사주",
     url: `${SITE}/ohang`,
+    images: ["/og-default.png"],
   },
   twitter: { card: "summary_large_image", title: "카톡 답장으로 보는 내 연애 오행" },
 };
