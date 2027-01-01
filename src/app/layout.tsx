@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { SITE } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://sajulab-web.vercel.app"),
+  metadataBase: new URL(SITE),
   title: "사주랩 - 두근사주, 오늘의 운세·궁합·관상",
   description:
     "그 사람, 나를 좋아하는 걸까? 카톡 캡처 한 장이면 호감도 분석·답장 추천까지. AI 사주·관상·궁합 올인원, 사주랩.",
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
     title: "사주랩 - 두근사주, 오늘의 운세·궁합·관상",
     description:
       "카톡 한 장이면 냥도사가 답해준다냥 — 호감도 분석·답장 추천·연애 사주. AI 사주·관상·궁합 올인원.",
-    url: "https://sajulab-web.vercel.app",
+    url: SITE,
     siteName: "사주랩",
     locale: "ko_KR",
     type: "website",
