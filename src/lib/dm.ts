@@ -1,0 +1,163 @@
+// P301·P302 — 받은 인스타 DM 하나에 무엇을 답할지 정한다. 서버 전용(글 60편이 들어 있어 화면 번들에 넣지 않는다).
+// 긴 글은 보통 글로 먼저 보내고, 버튼이 달린 글은 짧게 마지막에 보낸다. 인스타 앱이 버튼 글의 뒤를 잘라 보여 준다는 신고가 있다.
+import { mateOf, pairOf, josa } from "./pair.ts";
+import { SAJU } from "./saju60.ts";
+import { fortune, months, nickname, parseBirth, pillarName } from "./todayFortune.ts";
+
+export interface Reply {
+  text: string; // 보통 글은 1,000바이트, 버튼 글은 640자까지
+  buttons?: ({ title: string; payload: string } | { title: string; url: string })[];
+}
+
+const TWO = "19960314 19950822";
+const ASK = "생일을 8자리로 보내 주세요. 예) 19960314\n음력이면 “음력 19960314”처럼 적고, 태어난 시간은 몰라도 돼요.";
+// 답장을 보내면 인스타가 그 대화를 «읽음»으로 바꾼다. 안내 뒤에 온 다른 이야기에는 답하지 않아 «안 읽음»으로 남고, 사람이 본다
+const AUTO = "지금 답은 자동으로 나가요. 사주 말고 하실 말씀이 있으면 한 번 더 적어 주세요. 사람이 읽고 답할게요.";
+const GUIDE =
+  `안녕하세요, 냥도사예요. 태어난 날로 보는 사주와 오늘의 연애운을 무료로 봐 드려요.\n\n${ASK}\n` +
+  `생일은 운세를 계산할 때만 쓰고 따로 저장하지 않아요.\n\n${AUTO}`;
+const ASK_AGAIN = `생일을 알아보지 못했어요. 태어난 해부터 적어 주세요.\n\n${ASK}`;
+const ASK_TWO = `두 사람 생일을 양력 8자리로 한 번에 보내 주세요.\n예) ${TWO}\n\n궁합은 만 19세부터 볼 수 있어요.\n\n${AUTO}`;
+
+/** 2028년 입춘부터는 2027년 글을 보내지 않는다 */
+const YEAR_END = Date.parse("2028-02-04T00:00:00+09:00");
+
+/** young = 만 19세 미만이면 "y", 아니면 "". 궁합은 만 19세부터라 버튼과 페이지까지 이 표시가 따라간다 */
+function buttons(pillar: number, young: string, now: number, site: string): Reply["buttons"] {
+  return [
+    { title: "오늘 연애운 보기", payload: `TODAY:${pillar}${young}` },
+    ...(now < YEAR_END ? [{ title: "2027년 연애운 보기", payload: `YEAR:${pillar}${young}` }] : []),
+    { title: "자세히 보고 공유하기", url: `${site}/today/${pillar}?me${young && "=y"}` },
+  ];
+}
+
+const today = (pillar: number, now: number) => {
+  const f = fortune(pillar, now);
+  return `${f.me}의 오늘 연애운 ${f.score}점\n${f.title}\n\n${f.lines.join("\n")}\n연락하기 좋은 시간은 ${f.hour}.`;
+};
+
+function year(pillar: number): string {
+  const list = (test: (n: number) => boolean) =>
+    months(pillar).flatMap((n, i) => (test(n) ? [`${i + 1}월`] : [])).join(" · ");
+  return (
+    `${nickname(pillar)}의 2027년 연애운\n\n${SAJU[pillar].y2027}\n\n` +
+    `가까워지기 좋은 달 ${list((n) => n >= 8)}\n말을 아낄 달 ${list((n) => n === -14)}\n\n` +
+    `가장 잘 맞는 동물은 ${josa(nickname(mateOf(pillar)), "이에요", "예요")}.`
+  );
+}
+
+// 사람이 답할 일. 생일이 섞여 있어도 자동으로 답하지 않는다. «연애가 안 돼요 960314» 같은 손님은 막지 않는다.
+// 전화번호는 앞에 숫자가 붙지 않고 가운데가 네 자리인 것만 본다. 안 그러면 «19801010 20010203»(두 생일)과 «20010114 0730»(생일과 시각)이 걸린다.
+// 자살·자해는 붙여 쓴 «팔자해석»·«헤어지자해서»·«혼자살아요»가 걸리지 않게 앞뒤를 본다.
+const FOR_HUMAN = [
+  /https?:|www\.|@|환불|결제|주문|취소|입금|아이디|메일|오류|에러|모임|참석/,
+  /(?:인증|예약|계좌|전화|송장|비밀)\s*번호|(?:앱|어플|로그인|결과|화면|링크|버튼).{0,12}(?:안(?!내|녕)|못|꺼|튕|멈)|(?:^|\D)01\d[-.\s]?\d{4}[-.\s]?\d{4}/,
+  /(?<![가-힣])자[살해]|자살[하했할]|자해[하해했]|죽고\s*싶/,
+  /(?:삭제\s*해|지워)\s*(?:[주-줳라]|달라)|삭제\s*(?:부탁|요청|요구|바랍|원|[주-줳])|열람|처리\s*정지/,
+];
+
+// 낱말 답장은 «그 말뿐»일 때만 — «두근사주 앱이 안 열려요»·«그만큼 좋았어요»는 사람이 읽는다.
+// 토막이 두 가지로 쪼개지지 않게 고른다(«저도» = 저+도). 겹치면 긴 글에서 정규식이 끝나지 않는다.
+const STOP = /^(?:이제)?(?:그만|중단|수신거부|stop)(?:좀|보내|받을게|할게|할래|해|하세|합니다|주세요|세요|줘|요)*$/i;
+const WANT =
+  /^(?=.*(?:운세|연애운|사주|궁합))(?:안녕하세요|안녕|저|제|내|나|우리|오늘|올해|신년|새해|2027년?|운세|연애운|사주|궁합|[의도를을이가은는좀요]|보기|볼래|보고싶|받고싶|받을래|봐|보내|알려|궁금|부탁|신청|어떻게|해|할게|드려|드립니다|합니다|습니다|어|줘|주세요)+$/;
+// 첫 마디라도 안내를 보내지 않고 사람이 먼저 읽을 말. 넓게 잡고, 손님이 흔히 쓰는 «궁금해 죽겠어요»·«멍때리다가»·«마음 돌려주세요» 같은 말만 뺀다.
+// 뚜렷한 말만 걸린다. 코드를 모르는 쪽이 쓴 130글 가운데 55글이었다(2027-01). 낱말을 늘려 풀리지 않으니, 나머지는 안내 글의 «한 번 더 적어 주세요»가 받친다.
+const SERIOUS = [
+  // 일 제안
+  /협업|협찬|제휴|콜라보|제안(?!\s*(?:받[았은고]|했))|섭외|의뢰|인터뷰|취재|공구|공동구매|체험단|\bppl\b|(?:광고|투자)\s*(?:문의|비용|단가|협|관련|미팅|진행)|투자자/i,
+  // 위험한 일
+  /(?<!멍\s*)때(?:[려-렿](?!\s*[치맞])|[리-맇])|(?<![저나])한테\s*맞[아았고은]|맞고\s*살(?!가|\s*수)|폭[력행]|성추행|성희롱|강간|몰카|감금|협박|스토킹|괴롭[혀-혛히-힣]/,
+  /죽(?:으|는(?!\s*줄)|어[버야]|을(?!\s*(?:[것거꺼]\s*같|만큼|지경|뻔|까\s*봐)))|손목(?!이|시계|을?\s*잡)|목숨|뛰어내|극단적|(?:살고\s*싶지|그만\s*살)|살기(?:가|도)?\s*싫|사라지고\s*싶/,
+  // 돈과 권리
+  /충전(?!\s*(?:없|해야|하[나는면다]|필요|할)|기)|구매[했한]|빠져나[갔간]|(?:돈|카드|요금|금액).{0,8}나(?:갔|가고)|(?:돈|금|금액|코인|원)[을를은이]?\s*.{0,4}돌려|청구(?!역)/,
+  /고소(?!한\s)|법적|사칭|(?<!혼인\s*)신고(?!\s*있)|삭제|지우[세십시]|탈퇴|(?<![가-힣])해지|구독\s*해지|허락도?\s*(?:없이|안\s*받|한\s*적|구하|받고\s*쓰)|저작권|초상권|침해|철회|유출|책임자/,
+];
+
+/**
+ * 보낼 말을 차례대로 돌려준다. 빈 목록이면 아무것도 보내지 않는다.
+ * 답장이 나가면 인스타가 그 말을 «읽음»으로 바꿔 사람이 놓치기 쉽다. 그래서 알아들은 것에만 답한다.
+ */
+export function replyTo(
+  msg: { text?: string; payload?: string },
+  now: number,
+  opt: { site: string; meetUrl?: string; first?: boolean }, // first = 이 사람이 처음 건 말
+): Reply[] {
+  const [, kind, n, young] = msg.payload?.match(/^(TODAY|YEAR):(\d{1,2})(y?)$/) ?? [];
+  if (kind && +n < 60) {
+    const isYear = kind === "YEAR" && now < YEAR_END;
+    return [
+      { text: isYear ? year(+n) : today(+n, now) },
+      { text: isYear ? "오늘 하루도 궁금하면 아래 버튼을 누르세요." : "내일도 아래 버튼만 누르면 돼요.", buttons: buttons(+n, young, now, opt.site) },
+    ];
+  }
+  if (msg.payload === "START") return [{ text: GUIDE }];
+  if (msg.payload === "PAIR") return [{ text: ASK_TWO }];
+  if (msg.payload === "HUMAN") return [{ text: "궁금한 것을 편하게 적어 주세요. 사람이 읽고 답할게요." }];
+  if (msg.payload === "MEET") return [meet(opt.meetUrl)];
+
+  const text = (msg.text ?? "").trim();
+  if (!text || text.length > 200) return [];
+
+  const b = parseBirth(text, now);
+  if (!b.ok && b.why === "idNumber")
+    return [{ text: "주민등록번호 뒷자리는 필요 없어요. 보낸 메시지를 길게 눌러 전송을 취소하고, 생일 8자리만 보내 주세요." }];
+
+  const only = text.replace(/[^가-힣a-z0-9]/gi, "");
+  if (/^(?:사주)?소개팅(?:이?요|보기)?$/.test(only)) return [meet(opt.meetUrl)];
+  if (FOR_HUMAN.some((r) => r.test(text))) return [];
+
+  if (b.ok) {
+    // 두 사람 생일이면 궁합. 음력으로 적은 글은 한 사람 생일을 두 가지로 적은 것일 수 있어 첫 생일만 본다
+    const other = b.lunar ? null : parseBirth(b.rest, now);
+    if (other?.ok && other.solar !== b.solar) {
+      if (/호적|민증|주민|실제(?!로\s)/.test(text)) return [{ text: ASK_AGAIN }]; // «960314 (호적은 960401)»은 한 사람이다
+      if (!b.adult || !other.adult) return [{ text: "궁합은 두 사람 모두 만 19세부터 볼 수 있어요." }];
+      return pairReply(b.pillar, other.pillar, opt.site);
+    }
+    const s = SAJU[b.pillar];
+    const me = nickname(b.pillar);
+    return [
+      {
+        text:
+          `${me}의 날에 태어났어요. (양력 ${b.solar}, ${pillarName(b.pillar)}일)\n“${s.hook}”\n\n${s.self}\n\n` +
+          `연애할 때\n${s.love}\n\n조심할 점\n${s.weak}`,
+      },
+      { text: today(b.pillar, now) + (b.adult ? `\n\n좋아하는 사람 생일도 같이 보내면 궁합을 봐 드려요.\n예) ${TWO}` : "") },
+      {
+        text: `${me}의 내일 운세는 아래 버튼만 누르면 돼요.\n팔로우해 두면 아침마다 스토리로 알려 드려요.`,
+        buttons: buttons(b.pillar, b.adult ? "" : "y", now, opt.site),
+      },
+    ];
+  }
+  if (/파티|선물/.test(text)) return []; // «2월 14일 생일 파티 되나요?»
+  if (b.why === "young") return [{ text: "만 14세부터 볼 수 있어요." }];
+  if (b.why === "unclear") return [{ text: ASK_AGAIN }];
+
+  if (STOP.test(only)) return [{ text: "네, 더 보내지 않을게요. 다시 보고 싶을 때 생일을 보내 주세요." }];
+  if (WANT.test(only) || (opt.first && !SERIOUS.some((r) => r.test(text))))
+    return [{ text: text.includes("궁합") ? ASK_TWO : opt.first ? GUIDE : ASK }];
+  return [];
+}
+
+function pairReply(x: number, y: number, site: string): Reply[] {
+  const p = pairOf(x, y);
+  const names = [x, y].map(nickname);
+  const same = x === y;
+  return [
+    {
+      text:
+        `${same ? `${names[0]} 두 사람` : `${josa(names[0], "과", "와")} ${names[1]}`}의 궁합 ${p.score}점\n${p.title}\n\n${p.text}\n\n` +
+        [...new Set([x, y])].map((n) => `${nickname(n)}: ${SAJU[n].hook}`).join("\n"),
+    },
+    {
+      text: "한 사람씩 더 볼 수 있어요.",
+      buttons: [...new Set([x, y])].map((n) => ({ title: `${nickname(n)} 보기`, url: `${site}/today/${n}?with=${n === x ? y : x}` })),
+    },
+  ];
+}
+
+const meet = (url?: string): Reply =>
+  url
+    ? { text: "사주로 짝을 맞추는 소개팅 안내예요. 만 19세부터 신청할 수 있어요.", buttons: [{ title: "자리 보기", url }] }
+    : { text: "사주 소개팅은 아직 준비하고 있어요. 열리면 스토리에 올릴게요." };

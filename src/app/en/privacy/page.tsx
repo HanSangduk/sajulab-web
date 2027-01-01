@@ -8,7 +8,7 @@ export default function PrivacyPageEn() {
   return (
     <LegalLayout
       title="Privacy Policy"
-      updatedAt="December 29, 2026"
+      updatedAt="January 1, 2027"
       lang="en"
       altHref="/privacy"
     >
@@ -113,9 +113,9 @@ export default function PrivacyPageEn() {
               Instagram-scoped user ID
             </td>
             <td>
-              Automatic reply with the birth-day animal and today&apos;s love
-              fortune, and answering inquiries (not stored on the automatic
-              reply server)
+              Automatic reply with a Saju reading, love fortune and
+              compatibility, and answering inquiries (not stored on the
+              automatic reply server)
             </td>
           </tr>
           <tr>
@@ -419,7 +419,7 @@ export default function PrivacyPageEn() {
       <h2>Article 12 (Changes to This Privacy Policy)</h2>
       <p>
         This Privacy Policy was enacted on May 18, 2026 and last amended on
-        December 29, 2026; the amended version applies from the amendment
+        January 1, 2027; the amended version applies from the amendment
         date. Any
         changes will be announced in the app and on this page.
       </p>
@@ -436,6 +436,11 @@ export default function PrivacyPageEn() {
         <li>
           December 29, 2026 — Amended (added automatic Instagram DM replies;
           added Vercel to the outsourcing and overseas transfer articles)
+        </li>
+        <li>
+          January 1, 2027 — Amended (stated the Saju reading and compatibility
+          among the purposes of automatic Instagram DM replies; collected items
+          unchanged)
         </li>
       </ul>
     </LegalLayout>

@@ -17,7 +17,8 @@ let calls = [],
   mode = {},
   polls = 0,
   tries = 0,
-  published = [];
+  published = [],
+  threads = {}; // 사람마다 나눈 말의 번호, 오래된 것부터
 const nap = (ms) => new Promise((r) => setTimeout(r, ms));
 const fake = http.createServer((q, s) => {
   let b = "";
@@ -34,15 +35,22 @@ const fake = http.createServer((q, s) => {
     if (mode.delay) await nap(mode.delay);
     if (mode.hang?.some((x) => p.endsWith(x))) return;
     if (mode.expired) return out(400, { error: { code: 190, error_subcode: 463, message: "expired" } });
+    if (p === "me/conversations") {
+      if (mode.threadsFail || u.searchParams.get("fields") !== "messages" || u.searchParams.get("platform") !== "instagram") return out(400, { error: { code: 100 } });
+      const all = threads[u.searchParams.get("user_id")]?.slice(0, mode.late1 ? -1 : undefined) ?? []; // late1 = 방금 온 말이 목록에 아직 없다
+      const data = all.map((id) => ({ id, created_time: "0" })).reverse();
+      return out(200, { data: data.length ? [{ id: "t", messages: { data } }] : [] });
+    }
     if (p === "me") return out(200, mode.wrapped ? { data: [{ user_id: "178414" }] } : { user_id: "178414", id: "9" });
     if (p.endsWith("/messages") && mode.late) await nap(10600); // 받아 놓고 늦게 답한다
     if (p.endsWith("/messages")) {
-      if (mode.dead || (mode.flaky && tries++ === 0)) return out(500, { error: { code: 2, message: "temporarily unavailable" } });
+      tries++;
+      if (mode.dead || mode.fail?.includes(tries)) return out(500, { error: { code: 2, message: "temporarily unavailable" } });
     }
     if (p.endsWith("/messages"))
       return body.recipient.id === "BAD"
         ? out(400, { error: { code: 100, error_subcode: 2534014, message: "no user" } })
-        : out(200, { recipient_id: body.recipient.id, message_id: "m" });
+        : ((threads[body.recipient.id] ??= []).push("m" + tries), out(200, { recipient_id: body.recipient.id, message_id: "m" }));
     if (p.endsWith("/subscribed_apps")) return out(200, { success: true });
     if (p.endsWith("/messenger_profile") && /composer_input_disabled|webview_height_ratio/.test(b))
       return out(400, { error: { code: 100 } }); // 문서: 인스타에서는 못 쓴다
@@ -69,6 +77,11 @@ const gp = await free(),
   wp = await free(),
   wp2 = await free();
 fake.listen(gp, "127.0.0.1");
+/** 보낸 글을 한 줄씩: 보통 글은 첫 줄, 버튼 글은 [버튼] */
+const sent = (to) =>
+  calls
+    .filter((x) => x.p.endsWith("/messages") && (!to || x.body.recipient.id === to))
+    .map(({ body: { message: m } }) => (m.text ? m.text.split("\n")[0] : "[" + m.attachment.payload.buttons.map((b) => b.title).join("·") + "]"));
 let log = "";
 const start = (port, env) =>
   new Promise((ok, no) => {
@@ -104,6 +117,8 @@ const msg = (text, extra = {}, from) => ev({ message: { mid: "mid" + ++n, text, 
 const post = async (evs, { key, sig, url = H, raw } = {}) => {
   const s = raw ?? JSON.stringify({ object: "instagram", entry: [{ id: "178414", time: Date.now(), messaging: evs }] });
   calls = [];
+  tries = 0;
+  for (const e of evs ?? []) if (!e.message?.is_echo) (threads[e.sender.id] ??= []).push((e.message ?? e.postback ?? e.read).mid);
   const t0 = Date.now();
   const r = await fetch(url, {
     method: "POST",
@@ -127,49 +142,103 @@ t("그냥 열면 403", (await fetch(H)).status === 403);
 t("서명 없으면 401", (await post([msg("19960314")], { sig: null })) === 401 && !calls.length);
 t("틀린 서명 401", (await post([msg("19960314")], { key: "nope" })) === 401 && !calls.length);
 t("빈 서명 401", (await post([msg("19960314")], { sig: "sha256=" })) === 401 && !calls.length);
-t("둘째 시크릿도 받음", (await post([msg("19960314")], { key: "meta-secret" })) === 200 && calls.length === 1);
-// ③ 생일
+t("둘째 시크릿도 받음", (await post([msg("19960314")], { key: "meta-secret" })) === 200 && calls.length === 3);
+// ③ 생일: 사주 풀이 → 오늘 연애운 → 버튼. 차례대로 세 통
 const one = msg("19960314");
 t("생일 → 200", (await post([one])) === 200);
-t("한 번 보냄", calls.length === 1, calls.length);
-const c = calls[0];
+t(
+  "세 통이 차례대로",
+  calls.length === 3 && /^하얀 개의 날에 태어났어요/.test(sent()[0]) && /^하얀 개의 오늘 연애운 \d\d점$/.test(sent()[1]) && /^\[오늘 연애운 보기·/.test(sent()[2]),
+  sent().join(" | "),
+);
 t(
   "주소·상대·열쇠",
-  c.m === "POST" && c.p === "178414/messages" && c.body.recipient.id === "U1" && c.auth === "Bearer TOK",
-  JSON.stringify(c),
+  calls.every((c) => c.m === "POST" && c.p === "178414/messages" && c.body.recipient.id === "U1" && c.auth === "Bearer TOK"),
+  JSON.stringify(calls[0]),
 );
-const pl = c.body.message.attachment?.payload;
+t("긴 글은 보통 글로, 1,000바이트 안", calls.slice(0, 2).every((c) => Object.keys(c.body.message).join() === "text" && Buffer.byteLength(c.body.message.text) <= 1000));
+const pl = calls[2].body.message.attachment.payload;
 t(
-  "버튼 두 개",
-  pl?.template_type === "button" &&
-    pl.buttons.length === 2 &&
-    pl.buttons[0].type === "postback" &&
-    pl.buttons[0].payload === "TODAY:46" &&
-    pl.buttons[1].type === "web_url" &&
-    /\/today$/.test(pl.buttons[1].url),
+  "버튼 세 개",
+  pl.template_type === "button" &&
+    JSON.stringify(pl.buttons.map((b) => [b.type, b.payload ?? b.url])) ===
+      '[["postback","TODAY:46"],["postback","YEAR:46"],["web_url","https://sajulab-web.vercel.app/today/46?me"]]',
   JSON.stringify(pl),
 );
-t("답 글", /하얀 개의 날에 태어났어요/.test(pl.text) && /오늘 연애운 \d\d점/.test(pl.text));
+t("버튼이 여는 페이지가 실제로 있음", (await (await fetch(B + "/today/46?me")).text()).includes("하얀 개"));
+t("두 사람 생일이면 궁합", (await post([msg("19960314 19950822")])) === 200 && sent().join(" | ") === "하얀 개와 푸른 닭의 궁합 88점 | [하얀 개 보기·푸른 닭 보기]", sent().join(" | "));
 t("같은 알림 두 번이면 한 번만", (await post([one])) === 200 && !calls.length);
+await post(Array.from({ length: 990 }, () => msg("환불")));
+t("그사이 990통이 더 와도 같은 알림에는 또 답하지 않음", (await post([one])) === 200 && !calls.length, sent().join(" | "));
+const two = msg("19950505");
+await post([two]);
+await post(Array.from({ length: 30 }, () => msg("환불")));
+t("기억이 1,000개를 넘겨도 방금 온 알림은 잊지 않음", (await post([two])) === 200 && !calls.length, sent().join(" | "));
 t("내가 보낸 말은 무시", (await post([msg("19960314", { is_echo: true })])) === 200 && !calls.length);
-t("사람에게 한 말은 무시", (await post([msg("몇 시까지 가면 돼요?")])) === 200 && !calls.length);
-t(
-  "사진만 온 것",
-  (await post([ev({ message: { mid: "p1", attachments: [{ type: "image", payload: { url: "x" } }] } })])) === 200 &&
-    !calls.length,
-);
+t("사람에게 한 말은 무시", (await post([msg("몇 시까지 가면 돼요?")])) === 200 && !sent().length);
+const pic = (mid) => ({ message: { mid, attachments: [{ type: "ig_reel", payload: { url: "x" } }] } });
+t("나누던 대화에 온 사진·릴스", (await post([ev(pic("p1"))])) === 200 && !sent().length);
+t("보낸 말을 지웠다는 알림", (await post([ev({ message: { mid: "p3", is_deleted: true } }, "D1")])) === 200 && !calls.length);
 t("읽음 알림", (await post([ev({ read: { mid: "z" } })])) === 200 && !calls.length);
 t(
   "버튼",
   (await post([ev({ postback: { mid: "b1", title: "오늘 운세 보기", payload: "TODAY:46" } })])) === 200 &&
-    /^하얀 개의 오늘 연애운/.test(calls[0]?.body.message.attachment.payload.text),
+    calls.length === 2 &&
+    /^하얀 개의 오늘 연애운/.test(sent()[0]) &&
+    /^\[/.test(sent()[1]),
+  sent().join(" | "),
 );
-t(
-  "빠른 답장 단추",
-  (await post([msg("오늘 연애운 보기", { quick_reply: { payload: "START" } })])) === 200 &&
-    /생일을 8자리로/.test(calls[0]?.body.message.text),
-);
-t("스토리 답장", (await post([msg("960314", { reply_to: { story: { id: "s", url: "u" } } })])) === 200 && calls.length === 1);
+t("2027년 버튼", (await post([ev({ postback: { mid: "b2", payload: "YEAR:46" } })])) === 200 && sent()[0] === "하얀 개의 2027년 연애운", sent().join(" | "));
+t("궁합 메뉴", (await post([ev({ postback: { mid: "b3", payload: "PAIR" } })])) === 200 && /^두 사람 생일을/.test(sent()[0]), sent().join(" | "));
+t("스토리 답장", (await post([msg("960314", { reply_to: { story: { id: "s", url: "u" } } })])) === 200 && calls.length === 3);
+// ③-2 생일 없이 온 말: 대화의 첫 마디에만 안내가 간다
+const ask = () => calls.filter((x) => x.p === "me/conversations").length;
+const GUIDE = "안녕하세요, 냥도사예요. 태어난 날로 보는 사주와 오늘의 연애운을 무료로 봐 드려요.";
+const HOW = "생일을 8자리로 보내 주세요. 예) 19960314";
+/** 한 사람이 차례로 보낸 말마다 무엇이 나갔는지 */
+const talk = async (who, ...texts) => {
+  const got = [];
+  for (const x of texts) {
+    await post([].concat(x).map((m) => (typeof m === "string" ? msg(m, {}, who) : ev(m, who))));
+    got.push(sent(who).join(" | "));
+  }
+  return got.join(" → ");
+};
+const same = (n, got, want) => t(n, got === want, got);
+same("첫 마디에 안내, 그다음 말은 사람이 본다", await talk("N1", "안녕하세용", "신기하네요", "저기요?"), `${GUIDE} →  → `);
+same("운세를 또 청하면 보내는 법만 짧게", await talk("N1", "사주 봐 주세요", "오늘의 운세"), `${HOW} → ${HOW}`);
+same("첫 마디가 «사주 봐 주세요»여도 안내", await talk("N2", "사주 봐 주세요"), GUIDE);
+// 두 마디를 잇달아 보내면, 물어볼 때 목록에 이미 둘 다 있다
+same("잇달아 보낸 인사에는 안내 한 번", await talk("N12", ["안녕하세요", "릴스 보고 왔어요"], "어떻게 하는 거예요?"), `${GUIDE} → `);
+t("궁합 안내와 생일 답장은 묻지 않고 바로", /^두 사람 생일을/.test(await talk("N1", "궁합 봐 주세요")) && !ask() && / \| .* \| \[/.test(await talk("N1", "19960314")) && !ask(), sent().join(" | "));
+same("버튼을 누르면 받은 적 있는 안내라도 다시 간다", await talk("N1", { postback: { mid: "b10", payload: "START" } }), GUIDE);
+// 사람이 답할 말 뒤에는 무엇이 와도 조용하다. 답장이 나가면 그 말까지 «읽음»이 된다
+for (const [i, x] of ["환불해 주세요", "남자친구가 때려요", "협업 제안드립니다", "죽고 싶어요", "가".repeat(201)].entries()) same(`사람이 답할 말과 그다음 말: ${x.slice(0, 9)}`, await talk("H" + i, x, "저기요?", "확인 부탁드려요"), " →  → ");
+same("한꺼번에 와도 마찬가지", await talk("H8", ["남자친구가 때려요", "어떻게 해야 해요"]), "");
+same("첫 마디가 릴스 공유여도 안내는 한 번", await talk("N10", pic("p2"), "저도 봐 주세요"), `${GUIDE} → `);
+same("한꺼번에 와도 한 번", await talk("N11", [pic("p4"), "이거 보고 왔어요"]), GUIDE);
+same("«사람에게 물어보기» 뒤의 말도", await talk("N6", { postback: { mid: "b9", payload: "HUMAN" } }, "예약했는데 늦어요"), "궁금한 것을 편하게 적어 주세요. 사람이 읽고 답할게요. → ");
+t("인사와 생일이 함께 오면 안내 한 번, 풀이 세 통", (await talk("N3", ["안녕하세요", "19960314"])).split(" | ").sort().join().startsWith("[오늘 연애운 보기") && sent().length === 4 && sent().filter((x) => x === GUIDE).length === 1, sent().join(" | "));
+t("생일 뒤에 이어진 말에는 안내가 없다", (await talk("N4", ["19960314", "여자예요"])).split(" | ").length === 3, sent().join(" | "));
+threads.N5 = ["old"];
+mode = { late1: 1 };
+log = "";
+same("목록에 앞말만 보여도 첫 마디로 알지 않는다", await talk("N5", "저기요?"), "");
+t("그때는 기록이 남는다", /IG_DM 대화 목록에 이 말이 없음/.test(log) && !/N5|저기요/.test(log), log);
+log = "";
+same("목록에 아직 아무 말도 없으면 첫 마디", await talk("N7", "안녕하세요"), GUIDE);
+t("그때도 기록이 남는다", /IG_DM 대화 목록에 이 말이 없음/.test(log), log);
+mode = { threadsFail: 1 };
+log = "";
+same("대화를 못 물어보면 조용히 기록만", await talk("N8", "안녕하세요"), "");
+t("그 기록에는 번호만", /IG_DM 인스타 400/.test(log) && !/N8|안녕/.test(log), log);
+same("그때도 운세를 청하면 보내는 법", await talk("N8", "사주 봐 주세요"), HOW);
+t("그때도 생일에는 답한다", (await talk("N8", "19960314")).split(" | ").length === 3);
+mode = { dead: 1 };
+await post([msg("오늘의 운세", {}, "N9")]);
+await nap(2200);
+mode = {};
+same("못 보낸 안내는 다시 청하면 간다", await talk("N9", "오늘의 운세"), HOW);
 t("소개팅은 준비 중", (await post([msg("소개팅")])) === 200 && /아직 준비/.test(calls[0]?.body.message.text));
 // ④ 여럿이 한꺼번에, 하나는 실패
 log = "";
@@ -181,18 +250,28 @@ t("셋 다 시도", new Set(calls.map((x) => x.body.recipient.id)).size === 3);
 await nap(2200);
 t(
   "받을 수 없는 사람에게는 다시 안 보냄",
-  calls.filter((x) => x.body.recipient.id === "BAD").length === 1 && calls.length === 3,
-  calls.length,
+  sent("BAD").length === 1 && sent("A").length === 3 && sent("C").length === 3,
+  sent().join(" | "),
 );
+t("여럿이 섞여 가도 한 사람 안에서는 차례대로", ["A", "C"].every((x) => /태어났어요.*\|.*의 오늘 연애운.*\|\[/.test(sent(x).join("|"))), sent().join(" | "));
 t("실패는 번호만 기록", /IG_DM 인스타 400 \(code 100\/2534014\)/.test(log), log);
 t("기록에 생일·아이디 없음", !/1996|0606|BAD|1995/.test(log), log);
 // ④-2 인스타가 비틀거릴 때
-mode = { flaky: 1 };
-tries = 0;
+mode = { fail: [1] };
 log = "";
 t("잠깐 500 이면", (await post([msg("19960314")])) === 200);
 await nap(2200);
-t("한 번 더 보내서 닿음", calls.length === 2 && !/IG_DM/.test(log), calls.length + log);
+t("한 번 더 보내고 나머지도 차례대로", calls.length === 4 && sent()[0] === sent()[1] && /^\[/.test(sent()[3]) && !/IG_DM/.test(log), sent().join(" | ") + log);
+mode = { fail: [2] };
+log = "";
+await post([msg("19960314")]);
+await nap(2200);
+t("둘째 통이 막혀도 첫 통은 다시 안 보냄", calls.length === 4 && sent()[1] === sent()[2] && sent()[0] !== sent()[1] && !/IG_DM/.test(log), sent().join(" | ") + log);
+mode = { fail: [1, 3] };
+log = "";
+await post([msg("19960314")]);
+await nap(4200);
+t("다시 보내기는 알림 하나에 한 번뿐", calls.length === 3 && /IG_DM 인스타 500/.test(log), sent().join(" | ") + log);
 mode = { dead: 1 };
 log = "";
 await post([msg("19960314")]);
@@ -201,8 +280,8 @@ t("계속 500 이면 두 번에서 멈추고 기록", calls.length === 2 && /IG_
 mode = { delay: 1500 };
 await post([msg("19960314")]);
 t("답장을 기다리지 않고 200", post.ms < 700, post.ms);
-await nap(1700);
-t("그래도 답장은 나감", calls.length === 1, calls.length);
+await nap(5200);
+t("그래도 세 통이 차례로 나감", calls.length === 3 && /^\[/.test(sent()[2]), sent().join(" | "));
 mode = {};
 // ⑤ 값이 없을 때
 t("꺼진 상태 웹훅 503", (await post([msg("19960314")], { url: `http://127.0.0.1:${wp2}/api/ig/webhook` })) === 503);
@@ -279,8 +358,8 @@ const prof = calls.find((x) => x.p.endsWith("/messenger_profile")).body;
 t(
   "메뉴에 소개팅 없음",
   !JSON.stringify(prof).includes("MEET") &&
-    prof.persistent_menu[0].call_to_actions.length === 2 &&
-    prof.ice_breakers[0].call_to_actions.length === 1,
+    prof.persistent_menu[0].call_to_actions.map((x) => x.payload).join() === "START,PAIR,HUMAN" &&
+    prof.ice_breakers[0].call_to_actions.map((x) => x.payload).join() === "START,PAIR",
   JSON.stringify(prof),
 );
 mode = { menuFail: 1 };
@@ -310,7 +389,7 @@ t("계정 답이 겹으로 싸여 와도 됨", st === 200, JSON.stringify(j));
 mode = {};
 t(
   "깨진 글도 서버는 살아 있음",
-  [200, 400, 500].includes(await post(null, { raw: "{" })) && (await post([msg("19960314")])) === 200 && calls.length === 1,
+  [200, 400, 500].includes(await post(null, { raw: "{" })) && (await post([msg("19960314")])) === 200 && calls.length === 3,
 );
 if (process.env.SLOW) {
   mode = { late: 1 };
@@ -318,7 +397,11 @@ if (process.env.SLOW) {
   await post([msg("19960314")]);
   await nap(14000);
   t("늦게 답해도 같은 글을 두 번 안 보냄", calls.length === 1 && /IG_DM/.test(log), calls.length + log);
-  mode = {};
+  mode = { delay: 9000 };
+  log = "";
+  await post([msg("19960314")]);
+  await nap(29000);
+  t("한 통에 9초씩 걸려도 세 통 다 감", calls.length === 3 && !/IG_DM/.test(log), calls.length + log);
   mode = { delay: 3000 };
   let t0 = Date.now();
   log = "";
